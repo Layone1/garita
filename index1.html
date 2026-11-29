@@ -119,6 +119,7 @@
   .insignia.autorizada { border-color: var(--primario); color: var(--primario); }
   .insignia.ingresada { background: var(--ok-fondo); color: var(--ok); border-color: transparent; }
   .insignia.cancelada { background: var(--error-fondo); color: var(--error); border-color: transparent; }
+  .insignia.salio { background: var(--linea); color: var(--tinta-suave); border-color: transparent; }
   .proximo { color: var(--tinta-suave); margin: 0 0 12px; }
 
   .buscador { margin: 12px 0 16px; }
@@ -199,7 +200,7 @@
   var BUCKET = 'visitas-fotos';
   var NOMBRE_ROL = { residente: 'Residente', guardia: 'Guardia', admin: 'Administrador' };
   var NOMBRE_TIPO = { carro: 'Carro', moto: 'Moto', peatonal: 'Peatonal' };
-  var NOMBRE_ESTADO = { autorizada: 'Autorizada', ingresada: 'Ingresó', cancelada: 'Cancelada' };
+  var NOMBRE_ESTADO = { autorizada: 'Autorizada', ingresada: 'Dentro', salio: 'Salió', cancelada: 'Cancelada' };
   var ORDEN_MANZANAS = ['H','I','J','K','L','M','N','Ñ','O','P','Q','R','S'];
 
   var $login = document.getElementById('vista-login');
@@ -367,7 +368,8 @@
     var vehiculo = NOMBRE_TIPO[v.tipo_ingreso] + (v.placa ? ' · ' + v.placa : '');
     var l1 = (op.mostrarCasa && v.casas ? 'Casa ' + v.casas.codigo + ' · ' : '') + vehiculo;
     var l2 = 'Autorizó: ' + v.autorizado_nombre + ' · ' + fechaLinda(v.fecha_visita);
-    if (v.estado === 'ingresada' && v.ingreso_en) l2 += ' · Ingresó a las ' + horaLinda(v.ingreso_en);
+    if (v.estado === 'ingresada' && v.ingreso_en) l2 += ' · Dentro desde las ' + horaLinda(v.ingreso_en);
+    if (v.estado === 'salio') l2 += ' · Entró ' + horaLinda(v.ingreso_en) + ' · Salió ' + horaLinda(v.salida_en);
 
     var acciones = el('div', { class: 'visita-acciones' });
     var estado = el('span', { class: 'estado', role: 'status' });
@@ -390,6 +392,19 @@
         } else if (op.alCambiar) op.alCambiar();
       });
       acciones.appendChild(bIng);
+    }
+    if (op.salida && v.estado === 'ingresada') {
+      var bSal = el('button', { class: 'btn-primario', type: 'button', text: 'Registrar salida', style: 'width:auto' });
+      bSal.addEventListener('click', async function () {
+        bSal.disabled = true;
+        var r = await sb.rpc('marcar_salida', { p_visita: v.id });
+        if (r.error || r.data !== true) {
+          bSal.disabled = false;
+          estado.className = 'estado error';
+          estado.textContent = 'No se pudo registrar la salida. Actualice la lista.';
+        } else if (op.alCambiar) op.alCambiar();
+      });
+      acciones.appendChild(bSal);
     }
     if (op.cancelar && v.estado === 'autorizada') {
       var bCan = el('button', { class: 'btn-peligro', type: 'button', text: 'Cancelar autorización' });
@@ -416,7 +431,7 @@
     ]);
   }
 
-  var CAMPOS_VISITA = 'id, nombre_visita, tipo_ingreso, placa, foto_path, fecha_visita, estado, autorizado_nombre, ingreso_en, casas(codigo)';
+  var CAMPOS_VISITA = 'id, nombre_visita, tipo_ingreso, placa, foto_path, fecha_visita, estado, autorizado_nombre, creado_en, ingreso_en, salida_en, casas(codigo)';
 
   /* ---------- residente ---------- */
   function vistaResidente(p, miId) {
@@ -516,7 +531,7 @@
 
   /* ---------- guardia ---------- */
   function vistaGuardia() {
-    $contenido.appendChild(el('h2', { text: 'Visitas de hoy' }));
+    $contenido.appendChild(el('h2', { text: 'Visitas de hoy y personas dentro' }));
     var buscar = el('input', { type: 'search', id: 'g-buscar', autocomplete: 'off' });
     var bAct = el('button', { class: 'btn-sec', type: 'button', text: 'Actualizar' });
     $contenido.appendChild(el('div', { class: 'barra-guardia' }, [
@@ -539,7 +554,8 @@
       });
       lista.textContent = '';
       var pend = datos.filter(function (v) { return v.estado === 'autorizada'; }).length;
-      resumen.textContent = pend + (pend === 1 ? ' visita por ingresar' : ' visitas por ingresar');
+      var dentro = datos.filter(function (v) { return v.estado === 'ingresada'; }).length;
+      resumen.textContent = 'Por ingresar: ' + pend + ' · Dentro: ' + dentro;
       if (!vistos.length) {
         lista.appendChild(el('p', { class: q ? 'mensaje aviso' : 'vacio',
           text: q ? 'No hay ninguna autorización de hoy para esa búsqueda. No permita el ingreso hasta confirmar con el residente.'
@@ -547,19 +563,23 @@
         return;
       }
       vistos.forEach(function (v) {
-        lista.appendChild(tarjetaVisita(v, { mostrarCasa: true, foto: true, ingreso: true, alCambiar: cargar }));
+        lista.appendChild(tarjetaVisita(v, { mostrarCasa: true, foto: true, ingreso: true, salida: true, alCambiar: cargar }));
       });
     }
 
     async function cargar() {
       var r = await sb.from('visitas').select(CAMPOS_VISITA)
-        .eq('fecha_visita', hoyISO()).order('creado_en', { ascending: false });
+        .or('fecha_visita.eq.' + hoyISO() + ',estado.eq.ingresada')
+        .order('creado_en', { ascending: false });
       if (r.error) {
         lista.textContent = '';
         lista.appendChild(el('p', { class: 'mensaje error', text: 'No se pudo cargar las visitas. Revise su conexión.' }));
         return;
       }
-      datos = r.data;
+      var prioridad = { ingresada: 0, autorizada: 1, salio: 2, cancelada: 3 };
+      datos = r.data.slice().sort(function (a, b) {
+        return (prioridad[a.estado] - prioridad[b.estado]) || (a.creado_en < b.creado_en ? 1 : -1);
+      });
       pintar();
     }
 
