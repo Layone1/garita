@@ -209,6 +209,7 @@
       </div>
       <button class="btn-primario" id="btn-entrar" type="submit">Iniciar sesión</button>
     </form>
+    <button class="btn-primario" id="btn-instalar-login" type="button" hidden style="margin-top:16px">Instalar app en este celular</button>
     <p class="ayuda" style="margin-top:16px">Para instalarla en el celular: en el menú del navegador elija “Agregar a pantalla de inicio”. En iPhone: botón Compartir → “Agregar a inicio”.</p>
   </div>
 </main>
@@ -1067,20 +1068,22 @@
 
   /* ---------- instalación como app ---------- */
   var eventoInstalar = null;
-  var $btnInstalar = document.getElementById('btn-instalar');
-  window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault();
-    eventoInstalar = e;
-    $btnInstalar.hidden = false;
-  });
-  $btnInstalar.addEventListener('click', async function () {
+  var botonesInstalar = [document.getElementById('btn-instalar'), document.getElementById('btn-instalar-login')];
+  function mostrarInstalar(ver) { botonesInstalar.forEach(function (b) { b.hidden = !ver; }); }
+  async function instalar() {
     if (!eventoInstalar) return;
     eventoInstalar.prompt();
     try { await eventoInstalar.userChoice; } catch (err) {}
     eventoInstalar = null;
-    $btnInstalar.hidden = true;
+    mostrarInstalar(false);
+  }
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    eventoInstalar = e;
+    mostrarInstalar(true);
   });
-  window.addEventListener('appinstalled', function () { $btnInstalar.hidden = true; });
+  botonesInstalar.forEach(function (b) { b.addEventListener('click', instalar); });
+  window.addEventListener('appinstalled', function () { mostrarInstalar(false); });
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(function () {});
   }
