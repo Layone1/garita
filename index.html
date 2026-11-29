@@ -157,6 +157,15 @@
   .barra-guardia { display: flex; gap: 8px; align-items: end; margin: 12px 0 16px; }
   .barra-guardia > div { flex: 1; }
   .resumen { font-weight: 600; margin: 0 0 12px; }
+  .alertas-caja { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 12px; }
+  .alertas-caja .proximo { margin: 0; flex: 1; min-width: 200px; }
+  .alerta {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    background: var(--primario); color: #fff; border-radius: 12px; padding: 14px 16px;
+    margin: 0 0 16px; font-weight: 600;
+  }
+  @media (prefers-color-scheme: dark) { .alerta { color: #0b1411; } }
+  .alerta button { background: #fff; color: #12201c; border-color: #fff; min-height: 40px; }
 </style>
 </head>
 <body>
@@ -210,6 +219,7 @@
   var $err = document.getElementById('login-error');
   var $btnEntrar = document.getElementById('btn-entrar');
   var temporizador = null;
+  var TITULO_PAGINA = document.title;
 
   /* ---------- utilidades ---------- */
   function el(tag, props, hijos) {
@@ -225,8 +235,14 @@
     return n;
   }
 
+  var audioCtx = null, canal = null, bloqueoPantalla = null, alertasActivas = false;
+
   function detenerTemporizador() {
     if (temporizador) { clearInterval(temporizador); temporizador = null; }
+    if (canal) { try { sb.removeChannel(canal); } catch (e) {} canal = null; }
+    if (bloqueoPantalla) { try { bloqueoPantalla.release(); } catch (e) {} bloqueoPantalla = null; }
+    alertasActivas = false;
+    document.title = TITULO_PAGINA;
   }
 
   function mostrarLogin(mensaje) {
@@ -530,8 +546,56 @@
   }
 
   /* ---------- guardia ---------- */
+  function prepararAudio() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function sonar() {
+    if (audioCtx) {
+      var t = audioCtx.currentTime;
+      [0, 0.25, 0.5].forEach(function (d, i) {
+        var o = audioCtx.createOscillator();
+        var g = audioCtx.createGain();
+        o.type = 'sine';
+        o.frequency.value = i === 2 ? 1175 : 880;
+        g.gain.setValueAtTime(0.0001, t + d);
+        g.gain.exponentialRampToValueAtTime(0.6, t + d + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.22);
+        o.connect(g);
+        g.connect(audioCtx.destination);
+        o.start(t + d);
+        o.stop(t + d + 0.25);
+      });
+    }
+    if (navigator.vibrate) navigator.vibrate([300, 150, 300]);
+  }
+
+  async function pedirPantalla() {
+    try {
+      if ('wakeLock' in navigator) bloqueoPantalla = await navigator.wakeLock.request('screen');
+    } catch (e) { /* no disponible: se ignora */ }
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && alertasActivas) pedirPantalla();
+  });
+
   function vistaGuardia() {
     $contenido.appendChild(el('h2', { text: 'Visitas de hoy y personas dentro' }));
+
+    var bAlertas = el('button', { class: 'btn-sec', type: 'button', text: 'Activar alertas' });
+    var infoAlertas = el('p', { class: 'proximo',
+      text: 'Toque “Activar alertas” para que suene un aviso cuando llegue una visita nueva. Mantenga esta pantalla abierta.' });
+    $contenido.appendChild(el('div', { class: 'alertas-caja' }, [bAlertas, infoAlertas]));
+
+    var textoBanner = el('span');
+    var bOk = el('button', { type: 'button', text: 'Entendido' });
+    var banner = el('div', { class: 'alerta', role: 'alert', hidden: 'hidden' }, [textoBanner, bOk]);
+    $contenido.appendChild(banner);
+
     var buscar = el('input', { type: 'search', id: 'g-buscar', autocomplete: 'off' });
     var bAct = el('button', { class: 'btn-sec', type: 'button', text: 'Actualizar' });
     $contenido.appendChild(el('div', { class: 'barra-guardia' }, [
@@ -544,6 +608,37 @@
     $contenido.appendChild(lista);
 
     var datos = [];
+    var conocidas = null;
+    var sinReconocer = {};
+    var ultimoSonido = 0;
+
+    bAlertas.addEventListener('click', function () {
+      prepararAudio();
+      alertasActivas = true;
+      sonar();
+      pedirPantalla();
+      bAlertas.textContent = 'Alertas activas';
+      bAlertas.disabled = true;
+      infoAlertas.textContent = 'Sonará un aviso cuando llegue una visita nueva. Mantenga esta pantalla abierta, con el volumen alto.';
+    });
+
+    bOk.addEventListener('click', function () {
+      sinReconocer = {};
+      banner.hidden = true;
+      document.title = TITULO_PAGINA;
+    });
+
+    function actualizarAviso(activas, hayNuevas) {
+      if (!activas.length) { banner.hidden = true; document.title = TITULO_PAGINA; return; }
+      var v = activas[0];
+      var casa = v.casas ? v.casas.codigo : '';
+      textoBanner.textContent = (activas.length > 1 ? activas.length + ' visitas nuevas. Última: ' : 'Nueva visita: ') +
+        v.nombre_visita + ' · Casa ' + casa + (v.placa ? ' · ' + v.placa : '');
+      banner.hidden = false;
+      document.title = '(' + activas.length + ') Nueva visita · Garita';
+      var ahora = Date.now();
+      if (alertasActivas && (hayNuevas || ahora - ultimoSonido > 30000)) { sonar(); ultimoSonido = ahora; }
+    }
 
     function pintar() {
       var q = buscar.value.trim().toLowerCase();
@@ -580,6 +675,17 @@
       datos = r.data.slice().sort(function (a, b) {
         return (prioridad[a.estado] - prioridad[b.estado]) || (a.creado_en < b.creado_en ? 1 : -1);
       });
+
+      var primera = conocidas === null;
+      if (primera) conocidas = {};
+      var nuevas = primera ? [] : datos.filter(function (v) { return v.estado === 'autorizada' && !conocidas[v.id]; });
+      datos.forEach(function (v) { conocidas[v.id] = true; });
+      nuevas.forEach(function (v) { sinReconocer[v.id] = true; });
+      var activas = datos.filter(function (v) { return sinReconocer[v.id] && v.estado === 'autorizada'; });
+      Object.keys(sinReconocer).forEach(function (id) {
+        if (!activas.some(function (v) { return v.id === id; })) delete sinReconocer[id];
+      });
+      actualizarAviso(activas, nuevas.length > 0);
       pintar();
     }
 
@@ -587,6 +693,12 @@
     bAct.addEventListener('click', cargar);
     cargar();
     temporizador = setInterval(function () { if (!document.hidden) cargar(); }, 15000);
+
+    try {
+      canal = sb.channel('visitas-garita')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'visitas' }, function () { cargar(); })
+        .subscribe();
+    } catch (e) { /* si falla, queda la actualización cada 15 segundos */ }
   }
 
   /* ---------- administrador ---------- */
