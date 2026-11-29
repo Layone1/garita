@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1d5c4e">
+<title>Garita · Cañada de San José</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fondo: #eef2f1;
+    --superficie: #ffffff;
+    --tinta: #12201c;
+    --tinta-suave: #4c5f59;
+    --linea: #d3dcd9;
+    --primario: #1d5c4e;
+    --primario-oscuro: #14443a;
+    --error: #a12a2a;
+    --error-fondo: #fbeaea;
+    --ok: #1d6b3a;
+    --ok-fondo: #e6f4ea;
+    --aviso-fondo: #f3efe0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #0f1815;
+      --superficie: #182420;
+      --tinta: #e8f0ed;
+      --tinta-suave: #9fb2ab;
+      --linea: #2c3d37;
+      --primario: #3fa58f;
+      --primario-oscuro: #55bda6;
+      --error: #ff9b9b;
+      --error-fondo: #3a1f1f;
+      --ok: #8fdca9;
+      --ok-fondo: #1b3326;
+      --aviso-fondo: #262b1f;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: "Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--fondo);
+    color: var(--tinta);
+    line-height: 1.5;
+    font-size: 16px;
+    min-height: 100vh;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; }
+
+  /* Inicio de sesión */
+  .login { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; }
+  .login-caja { width: 100%; max-width: 380px; }
+  .marca { margin: 0 0 4px; font-size: 28px; font-weight: 700; letter-spacing: -0.01em; }
+  .sub { margin: 0 0 24px; color: var(--tinta-suave); }
+  .tarjeta {
+    background: var(--superficie);
+    border: 1px solid var(--linea);
+    border-radius: 14px;
+    padding: 20px;
+  }
+  label { display: block; font-weight: 600; font-size: 14px; margin: 0 0 6px; }
+  input[type=text], input[type=email], input[type=password], input[type=search], select {
+    width: 100%;
+    font: inherit;
+    color: var(--tinta);
+    background: var(--superficie);
+    border: 1px solid var(--linea);
+    border-radius: 10px;
+    padding: 11px 12px;
+    min-height: 44px;
+  }
+  .campo { margin-bottom: 16px; }
+  button {
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 10px;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid transparent;
+  }
+  .btn-primario { background: var(--primario); color: #fff; width: 100%; }
+  .btn-primario:hover { background: var(--primario-oscuro); }
+  @media (prefers-color-scheme: dark) { .btn-primario { color: #0b1411; } }
+  .btn-sec { background: transparent; color: var(--tinta); border-color: var(--linea); }
+  .btn-sec:hover { border-color: var(--primario); }
+  button:disabled { opacity: .6; cursor: wait; }
+  .mensaje { margin: 0 0 16px; padding: 10px 12px; border-radius: 10px; font-size: 14px; }
+  .mensaje.error { background: var(--error-fondo); color: var(--error); }
+  .mensaje.ok { background: var(--ok-fondo); color: var(--ok); }
+  .mensaje.aviso { background: var(--aviso-fondo); color: var(--tinta); }
+
+  /* Aplicación */
+  .barra {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--superficie); border-bottom: 1px solid var(--linea);
+    padding: 12px 16px;
+  }
+  .barra-titulo { font-weight: 700; }
+  .principal { max-width: 860px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 24px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  h2 { font-size: 18px; margin: 28px 0 12px; }
+  .datos { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 20px; align-items: center; }
+  .insignia {
+    display: inline-block; font-size: 13px; font-weight: 600;
+    padding: 3px 10px; border-radius: 999px;
+    border: 1px solid var(--linea); background: var(--superficie);
+  }
+  .insignia.admin { border-color: var(--primario); color: var(--primario); }
+  .proximo { color: var(--tinta-suave); margin: 0; }
+
+  /* Panel de administración */
+  .buscador { margin: 12px 0 16px; }
+  .usuario {
+    background: var(--superficie); border: 1px solid var(--linea); border-radius: 14px;
+    padding: 14px; margin-bottom: 12px;
+    display: grid; gap: 12px;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 640px) {
+    .usuario { grid-template-columns: 1.4fr 1fr 1fr; align-items: end; }
+    .usuario .fila-pie { grid-column: 1 / -1; }
+  }
+  .fila-pie { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .fila-pie label { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-weight: 500; }
+  .fila-pie input[type=checkbox] { width: 20px; height: 20px; }
+  .estado { font-size: 14px; color: var(--tinta-suave); }
+  .estado.ok { color: var(--ok); }
+  .estado.error { color: var(--error); }
+  .vacio { color: var(--tinta-suave); padding: 16px 0; }
+</style>
+</head>
+<body>
+
+<!-- Inicio de sesión -->
+<main class="login" id="vista-login" hidden>
+  <div class="login-caja">
+    <h1 class="marca">Garita</h1>
+    <p class="sub">Condominio Cañada de San José</p>
+    <form class="tarjeta" id="form-login" novalidate>
+      <p class="mensaje error" id="login-error" role="alert" hidden></p>
+      <div class="campo">
+        <label for="correo">Correo electrónico</label>
+        <input id="correo" type="email" autocomplete="username" inputmode="email" required>
+      </div>
+      <div class="campo">
+        <label for="clave">Contraseña</label>
+        <input id="clave" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn-primario" id="btn-entrar" type="submit">Iniciar sesión</button>
+    </form>
+  </div>
+</main>
+
+<!-- Aplicación -->
+<div id="vista-app" hidden>
+  <header class="barra">
+    <span class="barra-titulo">Garita · Cañada de San José</span>
+    <button class="btn-sec" id="btn-salir" type="button">Cerrar sesión</button>
+  </header>
+  <main class="principal" id="contenido"></main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.109.0/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var SUPABASE_URL = 'https://tpdumzcnhfprjmbpsapi.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_wV_9fR5x_C6NGgePo_jDoA_MR4ltv70';
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  var NOMBRE_ROL = { residente: 'Residente', guardia: 'Guardia', admin: 'Administrador' };
+  var ORDEN_MANZANAS = ['H','I','J','K','L','M','N','Ñ','O','P','Q','R','S'];
+
+  var $login = document.getElementById('vista-login');
+  var $app = document.getElementById('vista-app');
+  var $contenido = document.getElementById('contenido');
+  var $form = document.getElementById('form-login');
+  var $err = document.getElementById('login-error');
+  var $btnEntrar = document.getElementById('btn-entrar');
+
+  /* ---------- utilidades ---------- */
+  function el(tag, props, hijos) {
+    var n = document.createElement(tag);
+    props = props || {};
+    Object.keys(props).forEach(function (k) {
+      if (k === 'class') n.className = props[k];
+      else if (k === 'text') n.textContent = props[k];
+      else if (k === 'value' || k === 'checked' || k === 'disabled' || k === 'selected') n[k] = props[k];
+      else n.setAttribute(k, props[k]);
+    });
+    (hijos || []).forEach(function (h) { if (h) n.appendChild(h); });
+    return n;
+  }
+
+  function mostrarLogin(mensaje) {
+    $app.hidden = true;
+    $login.hidden = false;
+    if (mensaje) { $err.textContent = mensaje; $err.hidden = false; }
+    else { $err.hidden = true; }
+  }
+
+  function mostrarApp() {
+    $login.hidden = true;
+    $app.hidden = false;
+  }
+
+  function clavePorCodigo(codigo) {
+    var m = codigo.split('/')[0];
+    var n = parseInt(codigo.split('/')[1], 10) || 0;
+    var i = m === 'AH' ? 0 : ORDEN_MANZANAS.indexOf(m);
+    return [i < 0 ? 99 : i, n];
+  }
+  function compararCasas(a, b) {
+    var x = clavePorCodigo(a.codigo), y = clavePorCodigo(b.codigo);
+    return x[0] - y[0] || x[1] - y[1];
+  }
+
+  /* ---------- sesión ---------- */
+  async function iniciar() {
+    var r = await sb.auth.getSession();
+    if (r.data && r.data.session) await cargarPerfil(r.data.session.user);
+    else mostrarLogin();
+  }
+
+  $form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var correo = document.getElementById('correo').value.trim();
+    var clave = document.getElementById('clave').value;
+    if (!correo || !clave) { mostrarLogin('Escriba su correo y su contraseña.'); return; }
+    $btnEntrar.disabled = true;
+    $btnEntrar.textContent = 'Entrando…';
+    var r = await sb.auth.signInWithPassword({ email: correo, password: clave });
+    $btnEntrar.disabled = false;
+    $btnEntrar.textContent = 'Iniciar sesión';
+    if (r.error) { mostrarLogin('Correo o contraseña incorrectos.'); return; }
+    document.getElementById('clave').value = '';
+    await cargarPerfil(r.data.user);
+  });
+
+  document.getElementById('btn-salir').addEventListener('click', async function () {
+    await sb.auth.signOut();
+    $contenido.textContent = '';
+    mostrarLogin();
+  });
+
+  /* ---------- perfil y vistas por rol ---------- */
+  async function cargarPerfil(usuario) {
+    var r = await sb.from('perfiles')
+      .select('nombre, rol, activo, casas(codigo)')
+      .eq('id', usuario.id)
+      .maybeSingle();
+
+    if (r.error || !r.data) {
+      await sb.auth.signOut();
+      mostrarLogin('Su usuario no tiene perfil. Comuníquese con la administración.');
+      return;
+    }
+    var p = r.data;
+    if (!p.activo) {
+      await sb.auth.signOut();
+      mostrarLogin('Su usuario está desactivado. Comuníquese con la administración.');
+      return;
+    }
+
+    $contenido.textContent = '';
+    $contenido.appendChild(el('h1', { text: 'Hola, ' + p.nombre }));
+    var datos = el('div', { class: 'datos' }, [
+      el('span', { class: 'insignia' + (p.rol === 'admin' ? ' admin' : ''), text: NOMBRE_ROL[p.rol] || p.rol })
+    ]);
+    if (p.casas && p.casas.codigo) {
+      datos.appendChild(el('span', { class: 'insignia', text: 'Casa ' + p.casas.codigo }));
+    }
+    $contenido.appendChild(datos);
+
+    if (p.rol === 'admin') await vistaAdmin(usuario.id);
+    else if (p.rol === 'guardia') vistaGuardia();
+    else vistaResidente(p);
+
+    mostrarApp();
+  }
+
+  function vistaResidente(p) {
+    if (!p.casas || !p.casas.codigo) {
+      $contenido.appendChild(el('p', { class: 'mensaje aviso',
+        text: 'Aún no tiene una casa asignada. Pida a la administración que la asigne.' }));
+    }
+    $contenido.appendChild(el('div', { class: 'tarjeta' }, [
+      el('p', { class: 'proximo', text: 'Aquí podrá autorizar las visitas que llegan a su casa. Esta parte se activa en la siguiente fase.' })
+    ]));
+  }
+
+  function vistaGuardia() {
+    $contenido.appendChild(el('div', { class: 'tarjeta' }, [
+      el('p', { class: 'proximo', text: 'Aquí verá las visitas autorizadas cuando lleguen a la garita. Esta parte se activa en la siguiente fase.' })
+    ]));
+  }
+
+  /* ---------- panel de administración ---------- */
+  async function vistaAdmin(miId) {
+    $contenido.appendChild(el('h2', { text: 'Usuarios' }));
+    $contenido.appendChild(el('p', { class: 'proximo',
+      text: 'Los usuarios nuevos se crean en Supabase (Authentication → Users). Aparecen aquí con su correo como nombre: cámbielo y asigne rol y casa.' }));
+
+    var buscador = el('div', { class: 'buscador' }, [
+      el('label', { for: 'filtro', text: 'Buscar por nombre' }),
+      el('input', { id: 'filtro', type: 'search', autocomplete: 'off' })
+    ]);
+    $contenido.appendChild(buscador);
+
+    var lista = el('div', { id: 'lista-usuarios' });
+    $contenido.appendChild(lista);
+
+    var rc = await sb.from('casas').select('id, codigo');
+    var rp = await sb.from('perfiles').select('id, nombre, rol, activo, casa_id').order('nombre');
+    if (rc.error || rp.error) {
+      lista.appendChild(el('p', { class: 'mensaje error', text: 'No se pudo cargar la lista de usuarios. Intente de nuevo.' }));
+      return;
+    }
+    var casas = rc.data.slice().sort(compararCasas);
+    var filas = rp.data.map(function (p) {
+      return { perfil: p, nodo: filaUsuario(p, casas, miId) };
+    });
+    filas.forEach(function (f) { lista.appendChild(f.nodo); });
+    if (!filas.length) lista.appendChild(el('p', { class: 'vacio', text: 'No hay usuarios todavía.' }));
+
+    document.getElementById('filtro').addEventListener('input', function (e) {
+      var q = e.target.value.trim().toLowerCase();
+      filas.forEach(function (f) {
+        f.nodo.hidden = q && f.perfil.nombre.toLowerCase().indexOf(q) === -1;
+      });
+    });
+  }
+
+  function filaUsuario(p, casas, miId) {
+    var esYo = p.id === miId;
+    var id = 'u-' + p.id;
+
+    var nombre = el('input', { type: 'text', id: id + '-n', value: p.nombre });
+
+    var rol = el('select', { id: id + '-r' });
+    ['residente', 'guardia', 'admin'].forEach(function (r) {
+      rol.appendChild(el('option', { value: r, text: NOMBRE_ROL[r], selected: p.rol === r }));
+    });
+    rol.value = p.rol;
+    if (esYo) rol.disabled = true;
+
+    var casa = el('select', { id: id + '-c' });
+    casa.appendChild(el('option', { value: '', text: 'Sin casa' }));
+    casas.forEach(function (c) {
+      casa.appendChild(el('option', { value: c.id, text: c.codigo }));
+    });
+    casa.value = p.casa_id || '';
+
+    var activo = el('input', { type: 'checkbox', id: id + '-a', checked: p.activo });
+    if (esYo) activo.disabled = true;
+
+    var estado = el('span', { class: 'estado', role: 'status' });
+    var guardar = el('button', { class: 'btn-sec', type: 'button', text: 'Guardar cambios' });
+
+    guardar.addEventListener('click', async function () {
+      var nuevoNombre = nombre.value.trim();
+      if (!nuevoNombre) { estado.className = 'estado error'; estado.textContent = 'El nombre no puede quedar vacío.'; return; }
+      guardar.disabled = true;
+      estado.className = 'estado';
+      estado.textContent = 'Guardando…';
+      var cambios = { nombre: nuevoNombre, casa_id: casa.value || null };
+      if (!esYo) { cambios.rol = rol.value; cambios.activo = activo.checked; }
+      var r = await sb.from('perfiles').update(cambios).eq('id', p.id).select('id');
+      guardar.disabled = false;
+      if (r.error || !r.data || !r.data.length) {
+        estado.className = 'estado error';
+        estado.textContent = 'No se pudo guardar. Intente de nuevo.';
+      } else {
+        p.nombre = nuevoNombre;
+        estado.className = 'estado ok';
+        estado.textContent = 'Guardado.';
+      }
+    });
+
+    var pie = el('div', { class: 'fila-pie' }, [
+      el('label', { for: id + '-a' }, [activo, el('span', { text: 'Usuario activo' })]),
+      guardar,
+      estado
+    ]);
+
+    return el('div', { class: 'usuario' }, [
+      el('div', {}, [el('label', { for: id + '-n', text: 'Nombre' }), nombre]),
+      el('div', {}, [el('label', { for: id + '-r', text: 'Rol' }), rol]),
+      el('div', {}, [el('label', { for: id + '-c', text: 'Casa' }), casa]),
+      pie
+    ]);
+  }
+
+  iniciar();
+})();
+</script>
+</body>
+</html>
