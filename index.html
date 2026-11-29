@@ -180,6 +180,13 @@
   .barra-guardia { display: flex; gap: 8px; align-items: end; margin: 12px 0 16px; }
   .barra-guardia > div { flex: 1; }
   .resumen { font-weight: 600; margin: 0 0 12px; }
+  .codigo { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 20px; font-weight: 700; letter-spacing: .08em; margin: 8px 0 0; }
+  .enlace-boton {
+    display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px;
+    border: 1px solid var(--linea); border-radius: 10px; color: var(--tinta);
+    text-decoration: none; font-weight: 600;
+  }
+  .enlace-boton:hover { border-color: var(--primario); }
   .alertas-caja { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 12px; }
   .alertas-caja .proximo { margin: 0; flex: 1; min-width: 200px; }
   .alerta {
@@ -209,6 +216,27 @@
       </div>
       <button class="btn-primario" id="btn-entrar" type="submit">Iniciar sesión</button>
     </form>
+    <form class="tarjeta" id="form-registro" novalidate hidden>
+      <p class="mensaje" id="reg-msg" role="status" hidden></p>
+      <div class="campo">
+        <label for="reg-nombre">Nombre completo</label>
+        <input id="reg-nombre" type="text" autocomplete="name">
+      </div>
+      <div class="campo">
+        <label for="reg-correo">Correo electrónico</label>
+        <input id="reg-correo" type="email" autocomplete="email" inputmode="email">
+      </div>
+      <div class="campo">
+        <label for="reg-clave">Contraseña (mínimo 8 caracteres)</label>
+        <input id="reg-clave" type="password" autocomplete="new-password">
+      </div>
+      <div class="campo">
+        <label for="reg-codigo">Código de su casa</label>
+        <input id="reg-codigo" type="text" autocomplete="off" autocapitalize="characters" placeholder="XXXXX-XXXXX">
+      </div>
+      <button class="btn-primario" id="btn-registrar" type="submit">Crear cuenta</button>
+    </form>
+    <button class="btn-sec" id="btn-modo" type="button" style="width:100%; margin-top:14px">Crear cuenta nueva</button>
     <button class="btn-primario" id="btn-instalar-login" type="button" hidden style="margin-top:16px">Instalar app en este celular</button>
     <p class="ayuda" style="margin-top:16px">Para instalarla en el celular: en el menú del navegador elija “Agregar a pantalla de inicio”. En iPhone: botón Compartir → “Agregar a inicio”.</p>
   </div>
@@ -368,10 +396,68 @@
     await cargarPerfil(r.data.user);
   });
 
+  var $formReg = document.getElementById('form-registro');
+  var $btnModo = document.getElementById('btn-modo');
+  var $regMsg = document.getElementById('reg-msg');
+  var $btnRegistrar = document.getElementById('btn-registrar');
+  var modoRegistro = false;
+
+  function cambiarModo(registro) {
+    modoRegistro = registro;
+    $form.hidden = registro;
+    $formReg.hidden = !registro;
+    $err.hidden = true;
+    $regMsg.hidden = true;
+    $btnModo.textContent = registro ? 'Ya tengo cuenta' : 'Crear cuenta nueva';
+  }
+  $btnModo.addEventListener('click', function () { cambiarModo(!modoRegistro); });
+
+  function avisoRegistro(texto, clase) {
+    $regMsg.className = 'mensaje ' + clase;
+    $regMsg.textContent = texto;
+    $regMsg.hidden = false;
+  }
+
+  $formReg.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var nombre = document.getElementById('reg-nombre').value.trim();
+    var correo = document.getElementById('reg-correo').value.trim();
+    var clave = document.getElementById('reg-clave').value;
+    var codigo = document.getElementById('reg-codigo').value.trim().toUpperCase();
+    if (nombre.length < 3) { avisoRegistro('Escriba su nombre completo.', 'error'); return; }
+    if (!correo || correo.indexOf('@') < 1) { avisoRegistro('Escriba un correo válido.', 'error'); return; }
+    if (clave.length < 8) { avisoRegistro('La contraseña debe tener al menos 8 caracteres.', 'error'); return; }
+    if (!codigo) { avisoRegistro('Escriba el código de su casa.', 'error'); return; }
+
+    $btnRegistrar.disabled = true;
+    $btnRegistrar.textContent = 'Creando cuenta…';
+    var r = await sb.auth.signUp({ email: correo, password: clave, options: { data: { nombre: nombre, codigo: codigo } } });
+    $btnRegistrar.disabled = false;
+    $btnRegistrar.textContent = 'Crear cuenta';
+
+    if (r.error) {
+      var m = String(r.error.message || '').toLowerCase();
+      if (m.indexOf('database error') !== -1) avisoRegistro('El código de casa no es válido o ya no tiene espacios disponibles. Pida uno nuevo a la administración.', 'error');
+      else if (m.indexOf('already registered') !== -1) avisoRegistro('Ese correo ya tiene una cuenta. Toque “Ya tengo cuenta” e inicie sesión.', 'error');
+      else if (m.indexOf('password') !== -1) avisoRegistro('La contraseña es muy débil. Use al menos 8 caracteres.', 'error');
+      else if (m.indexOf('rate') !== -1 || m.indexOf('security purposes') !== -1) avisoRegistro('Demasiados intentos. Espere unos minutos e intente de nuevo.', 'error');
+      else if (m.indexOf('email') !== -1) avisoRegistro('Revise que el correo esté bien escrito.', 'error');
+      else avisoRegistro('No se pudo crear la cuenta. Intente de nuevo.', 'error');
+      return;
+    }
+    if (r.data && r.data.session) {
+      document.getElementById('reg-clave').value = '';
+      await cargarPerfil(r.data.user);
+    } else {
+      avisoRegistro('Cuenta creada. Revise su correo para confirmarla y luego inicie sesión.', 'ok');
+    }
+  });
+
   document.getElementById('btn-salir').addEventListener('click', async function () {
     detenerTemporizador();
     await sb.auth.signOut();
     $contenido.textContent = '';
+    cambiarModo(false);
     mostrarLogin();
   });
 
@@ -923,9 +1009,102 @@
 
   /* ---------- administrador ---------- */
   async function vistaAdmin(miId) {
-    var pR = el('div'), pV = el('div'), pU = el('div');
-    pestanas([{ titulo: 'Reportes', nodo: pR }, { titulo: 'Visitas', nodo: pV }, { titulo: 'Usuarios', nodo: pU }]);
-    await Promise.all([panelReportesAdmin(pR), panelVisitasAdmin(pV), panelUsuarios(pU, miId)]);
+    var pR = el('div'), pV = el('div'), pU = el('div'), pC = el('div');
+    pestanas([{ titulo: 'Reportes', nodo: pR }, { titulo: 'Visitas', nodo: pV }, { titulo: 'Usuarios', nodo: pU }, { titulo: 'Códigos', nodo: pC }]);
+    await Promise.all([panelReportesAdmin(pR), panelVisitasAdmin(pV), panelUsuarios(pU, miId), panelCodigos(pC)]);
+  }
+
+  async function panelCodigos(raiz) {
+    raiz.appendChild(el('h2', { text: 'Códigos de casa' }));
+    raiz.appendChild(el('p', { class: 'proximo',
+      text: 'Cada casa tiene un código para que su familia cree su cuenta. Compártalo solo con los residentes de esa casa. Si un código se filtra, genere uno nuevo.' }));
+
+    var bCsv = el('button', { class: 'btn-sec', type: 'button', text: 'Descargar lista (CSV)' });
+    var buscador = el('input', { id: 'cod-buscar', type: 'search', autocomplete: 'off' });
+    raiz.appendChild(el('div', { class: 'barra-guardia' }, [
+      el('div', {}, [el('label', { for: 'cod-buscar', text: 'Buscar casa (ej. P/14)' }), buscador]),
+      bCsv
+    ]));
+    var lista = el('div');
+    raiz.appendChild(lista);
+    var datos = [];
+
+    function textoMensaje(casa, codigo) {
+      return 'Hola, este es el código de su casa ' + casa + ' para la app Garita del condominio: ' + codigo +
+        '\n\nEntre a https://layone1.github.io/garita/ , toque “Crear cuenta nueva” y escriba su nombre, su correo, una contraseña y este código. ' +
+        'El código es solo para su casa: no lo comparta.';
+    }
+
+    function tarjetaCodigo(c) {
+      var casa = c.casas ? c.casas.codigo : '';
+      var msg = textoMensaje(casa, c.codigo);
+      var estado = el('span', { class: 'estado', role: 'status' });
+
+      var bCopiar = el('button', { class: 'btn-sec', type: 'button', text: 'Copiar mensaje' });
+      bCopiar.addEventListener('click', async function () {
+        try {
+          await navigator.clipboard.writeText(msg);
+          estado.className = 'estado ok'; estado.textContent = 'Copiado.';
+        } catch (e) {
+          window.prompt('Copie el mensaje:', msg);
+        }
+      });
+
+      var enlaceWa = el('a', { class: 'enlace-boton', href: 'https://wa.me/?text=' + encodeURIComponent(msg), target: '_blank', rel: 'noopener', text: 'WhatsApp' });
+
+      var bNuevo = el('button', { class: 'btn-peligro', type: 'button', text: 'Nuevo código' });
+      bNuevo.addEventListener('click', async function () {
+        if (!window.confirm('¿Generar un código nuevo para la casa ' + casa + '? El anterior dejará de funcionar para cuentas nuevas.')) return;
+        bNuevo.disabled = true;
+        var r = await sb.rpc('regenerar_codigo', { p_casa: c.casa_id });
+        if (r.error) {
+          bNuevo.disabled = false;
+          estado.className = 'estado error'; estado.textContent = 'No se pudo generar el código.';
+        } else cargar();
+      });
+
+      return el('div', { class: 'visita' }, [
+        el('div', { class: 'visita-cab' }, [
+          el('p', { class: 'visita-nombre', text: 'Casa ' + casa }),
+          el('span', { class: 'insignia', text: c.usos + ' de ' + c.max_usos + ' usos' })
+        ]),
+        el('p', { class: 'codigo', text: c.codigo }),
+        el('div', { class: 'visita-acciones' }, [bCopiar, enlaceWa, bNuevo, estado])
+      ]);
+    }
+
+    function pintar() {
+      var q = buscador.value.trim().toLowerCase();
+      lista.textContent = '';
+      var vistos = datos.filter(function (c) { return !q || (c.casas && c.casas.codigo.toLowerCase().indexOf(q) !== -1); });
+      if (!vistos.length) { lista.appendChild(el('p', { class: 'vacio', text: 'No hay códigos para mostrar.' })); return; }
+      vistos.forEach(function (c) { lista.appendChild(tarjetaCodigo(c)); });
+    }
+
+    async function cargar() {
+      var r = await sb.from('codigos_casa').select('id, casa_id, codigo, usos, max_usos, casas(codigo)').eq('activo', true);
+      if (r.error) {
+        lista.textContent = '';
+        lista.appendChild(el('p', { class: 'mensaje error', text: 'No se pudo cargar los códigos.' }));
+        return;
+      }
+      datos = r.data.filter(function (c) { return c.casas; }).sort(function (a, b) { return compararCasas(a.casas, b.casas); });
+      pintar();
+    }
+
+    bCsv.addEventListener('click', function () {
+      var filas = ['Casa,Codigo'];
+      datos.forEach(function (c) { filas.push(c.casas.codigo + ',' + c.codigo); });
+      var blob = new Blob(['\ufeff' + filas.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = 'codigos-casas.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    });
+
+    buscador.addEventListener('input', pintar);
+    await cargar();
   }
 
   async function panelReportesAdmin(raiz) {
