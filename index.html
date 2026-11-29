@@ -67,7 +67,7 @@
     padding: 20px;
   }
   label { display: block; font-weight: 600; font-size: 14px; margin: 0 0 6px; }
-  input[type=text], input[type=email], input[type=password], input[type=search], input[type=date], select {
+  input[type=text], input[type=email], input[type=password], input[type=search], input[type=date], select, textarea {
     width: 100%;
     font: inherit;
     color: var(--tinta);
@@ -77,7 +77,18 @@
     padding: 11px 12px;
     min-height: 44px;
   }
+  textarea { resize: vertical; min-height: 96px; }
   input[type=file] { width: 100%; font: inherit; color: var(--tinta); }
+  .pestanas { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 4px; }
+  .pestanas button { background: var(--superficie); color: var(--tinta); border-color: var(--linea); }
+  .pestanas button.activa { background: var(--primario); color: #fff; border-color: var(--primario); }
+  @media (prefers-color-scheme: dark) { .pestanas button.activa { color: #0b1411; } }
+  .reporte-texto { margin: 10px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .reporte-nota { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--ok-fondo); color: var(--ok); font-size: 14px; }
+  .reporte-admin { display: grid; gap: 10px; margin-top: 12px; }
+  .check-linea { display: flex; align-items: flex-start; gap: 10px; font-weight: 500; }
+  .check-linea input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+  .ayuda { font-size: 14px; color: var(--tinta-suave); margin: 4px 0 16px; }
   .campo { margin-bottom: 16px; }
   button {
     font: inherit;
@@ -119,6 +130,10 @@
   .insignia.autorizada { border-color: var(--primario); color: var(--primario); }
   .insignia.ingresada { background: var(--ok-fondo); color: var(--ok); border-color: transparent; }
   .insignia.cancelada { background: var(--error-fondo); color: var(--error); border-color: transparent; }
+  .insignia.nuevo { border-color: var(--primario); color: var(--primario); }
+  .insignia.en_revision { background: var(--aviso-fondo); color: var(--aviso); border-color: transparent; }
+  .insignia.atendido { background: var(--ok-fondo); color: var(--ok); border-color: transparent; }
+  .insignia.descartado { background: var(--linea); color: var(--tinta-suave); border-color: transparent; }
   .insignia.salio { background: var(--linea); color: var(--tinta-suave); border-color: transparent; }
   .proximo { color: var(--tinta-suave); margin: 0 0 12px; }
 
@@ -210,6 +225,18 @@
   var NOMBRE_ROL = { residente: 'Residente', guardia: 'Guardia', admin: 'Administrador' };
   var NOMBRE_TIPO = { carro: 'Carro', moto: 'Moto', peatonal: 'Peatonal' };
   var NOMBRE_ESTADO = { autorizada: 'Autorizada', ingresada: 'Dentro', salio: 'Salió', cancelada: 'Cancelada' };
+  var NOMBRE_CATEGORIA = {
+    mascotas: 'Mascotas sueltas',
+    estacionamiento: 'Carro mal estacionado',
+    ruido: 'Escándalo o ruido',
+    basura: 'Basura o desechos',
+    areas_comunes: 'Daño en áreas comunes',
+    convivencia: 'Mal comportamiento de un vecino',
+    otro: 'Otro'
+  };
+  var NOMBRE_ESTADO_REPORTE = { nuevo: 'Nuevo', en_revision: 'En revisión', atendido: 'Atendido', descartado: 'Descartado' };
+  var BUCKET_REPORTES = 'reportes-fotos';
+  var CAMPOS_REPORTE = 'id, categoria, descripcion, foto_path, anonimo, reportante_nombre, estado, nota_admin, creado_en, atendido_en, casa_rep:casas!casa_reportada_id(codigo), casa_env:casas!reportante_casa_id(codigo)';
   var ORDEN_MANZANAS = ['H','I','J','K','L','M','N','Ñ','O','P','Q','R','S'];
 
   var $login = document.getElementById('vista-login');
@@ -267,6 +294,11 @@
     if (!ts) return '';
     var d = new Date(ts);
     return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+
+  function fechaHora(ts) {
+    var d = new Date(ts);
+    return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear() + ' ' + horaLinda(ts);
   }
 
   function clavePorCodigo(codigo) {
@@ -368,10 +400,10 @@
   }
 
   /* ---------- tarjeta de visita (compartida) ---------- */
-  async function verFoto(path, contenedor, boton) {
+  async function verFoto(path, contenedor, boton, bucket) {
     if (contenedor.firstChild) { contenedor.textContent = ''; boton.textContent = 'Ver foto'; return; }
     boton.disabled = true;
-    var r = await sb.storage.from(BUCKET).createSignedUrl(path, 600);
+    var r = await sb.storage.from(bucket || BUCKET).createSignedUrl(path, 600);
     boton.disabled = false;
     if (r.error || !r.data) { contenedor.appendChild(el('p', { class: 'estado error', text: 'No se pudo cargar la foto.' })); return; }
     contenedor.appendChild(el('img', { src: r.data.signedUrl, alt: 'Foto de la visita' }));
@@ -450,14 +482,14 @@
   var CAMPOS_VISITA = 'id, nombre_visita, tipo_ingreso, placa, foto_path, fecha_visita, estado, autorizado_nombre, creado_en, ingreso_en, salida_en, casas(codigo)';
 
   /* ---------- residente ---------- */
-  function vistaResidente(p, miId) {
+  function panelVisitas(p, miId, raiz) {
     if (!p.casa_id) {
-      $contenido.appendChild(el('p', { class: 'mensaje aviso',
+      raiz.appendChild(el('p', { class: 'mensaje aviso',
         text: 'Aún no tiene una casa asignada. Pida a la administración que la asigne para poder autorizar visitas.' }));
       return;
     }
 
-    $contenido.appendChild(el('h2', { text: 'Autorizar una visita' }));
+    raiz.appendChild(el('h2', { text: 'Autorizar una visita' }));
 
     var msg = el('p', { class: 'mensaje', role: 'status', hidden: 'hidden' });
     var nombre = el('input', { type: 'text', id: 'v-nombre', autocomplete: 'off' });
@@ -485,7 +517,7 @@
       el('div', { class: 'campo' }, [el('label', { for: 'v-foto', text: 'Foto de la visita (persona o vehículo)' }), foto]),
       btn
     ]);
-    $contenido.appendChild(form);
+    raiz.appendChild(form);
 
     function aviso(texto, clase) {
       msg.className = 'mensaje ' + clase; msg.textContent = texto; msg.hidden = false;
@@ -529,9 +561,9 @@
       btn.disabled = false; btn.textContent = 'Autorizar visita';
     });
 
-    $contenido.appendChild(el('h2', { text: 'Visitas de mi casa' }));
+    raiz.appendChild(el('h2', { text: 'Visitas de mi casa' }));
     var lista = el('div');
-    $contenido.appendChild(lista);
+    raiz.appendChild(lista);
 
     async function refrescar() {
       var r = await sb.from('visitas').select(CAMPOS_VISITA).order('creado_en', { ascending: false }).limit(30);
@@ -543,6 +575,180 @@
       });
     }
     refrescar();
+  }
+
+
+  function vistaResidente(p, miId) {
+    var pV = el('div'), pR = el('div');
+    panelVisitas(p, miId, pV);
+    panelReportes(miId, pR);
+    pestanas([{ titulo: 'Visitas', nodo: pV }, { titulo: 'Reportes', nodo: pR }]);
+  }
+
+  function pestanas(paneles) {
+    var barra = el('div', { class: 'pestanas', role: 'tablist' });
+    var botones = [];
+    function mostrar(i) {
+      paneles.forEach(function (p, j) {
+        p.nodo.hidden = j !== i;
+        botones[j].className = j === i ? 'activa' : '';
+        botones[j].setAttribute('aria-selected', j === i ? 'true' : 'false');
+      });
+    }
+    paneles.forEach(function (p, i) {
+      var b = el('button', { type: 'button', role: 'tab', text: p.titulo });
+      b.addEventListener('click', function () { mostrar(i); });
+      botones.push(b);
+      barra.appendChild(b);
+    });
+    $contenido.appendChild(barra);
+    paneles.forEach(function (p) { $contenido.appendChild(p.nodo); });
+    mostrar(0);
+  }
+
+  /* ---------- reportes ---------- */
+  function tarjetaReporte(rep, admin, alCambiar) {
+    var cab = el('div', { class: 'visita-cab' }, [
+      el('p', { class: 'visita-nombre', text: NOMBRE_CATEGORIA[rep.categoria] || rep.categoria }),
+      el('span', { class: 'insignia ' + rep.estado, text: NOMBRE_ESTADO_REPORTE[rep.estado] || rep.estado })
+    ]);
+    var l1 = (rep.casa_rep ? 'Casa reportada: ' + rep.casa_rep.codigo : 'Casa reportada: no indicada') + ' · ' + fechaHora(rep.creado_en);
+    var nodos = [cab, el('p', { class: 'visita-datos', text: l1 })];
+
+    if (admin) {
+      var l2 = rep.anonimo
+        ? 'Enviado de forma anónima'
+        : 'Enviado por: ' + (rep.reportante_nombre || 'sin nombre') + (rep.casa_env ? ' (casa ' + rep.casa_env.codigo + ')' : '');
+      nodos.push(el('p', { class: 'visita-datos', text: l2 }));
+    }
+    nodos.push(el('p', { class: 'reporte-texto', text: rep.descripcion }));
+    if (!admin && rep.nota_admin) {
+      nodos.push(el('p', { class: 'reporte-nota', text: 'Respuesta de la administración: ' + rep.nota_admin }));
+    }
+
+    if (rep.foto_path) {
+      var zonaFoto = el('div');
+      var bFoto = el('button', { class: 'btn-sec', type: 'button', text: 'Ver foto' });
+      bFoto.addEventListener('click', function () { verFoto(rep.foto_path, zonaFoto, bFoto, BUCKET_REPORTES); });
+      nodos.push(el('div', { class: 'visita-acciones' }, [bFoto]));
+      nodos.push(zonaFoto);
+    }
+
+    if (admin) {
+      var id = 'rep-' + rep.id;
+      var sel = el('select', { id: id + '-e' });
+      ['nuevo', 'en_revision', 'atendido', 'descartado'].forEach(function (e) {
+        sel.appendChild(el('option', { value: e, text: NOMBRE_ESTADO_REPORTE[e] }));
+      });
+      sel.value = rep.estado;
+      var nota = el('textarea', { id: id + '-n', rows: '2', maxlength: '500' });
+      nota.value = rep.nota_admin || '';
+      var estado = el('span', { class: 'estado', role: 'status' });
+      var guardar = el('button', { class: 'btn-sec', type: 'button', text: 'Guardar' });
+      guardar.addEventListener('click', async function () {
+        guardar.disabled = true;
+        estado.className = 'estado';
+        estado.textContent = 'Guardando…';
+        var r = await sb.rpc('actualizar_reporte', { p_reporte: rep.id, p_estado: sel.value, p_nota: nota.value });
+        guardar.disabled = false;
+        if (r.error || r.data !== true) {
+          estado.className = 'estado error';
+          estado.textContent = 'No se pudo guardar. Intente de nuevo.';
+        } else if (alCambiar) alCambiar();
+      });
+      nodos.push(el('div', { class: 'reporte-admin' }, [
+        el('div', {}, [el('label', { for: id + '-e', text: 'Estado' }), sel]),
+        el('div', {}, [el('label', { for: id + '-n', text: 'Nota para el vecino (opcional)' }), nota]),
+        el('div', { class: 'fila-pie' }, [guardar, estado])
+      ]));
+    }
+    return el('div', { class: 'visita' }, nodos);
+  }
+
+  function panelReportes(miId, raiz) {
+    raiz.appendChild(el('h2', { text: 'Enviar un reporte' }));
+
+    var msg = el('p', { class: 'mensaje', role: 'status', hidden: 'hidden' });
+    var categoria = el('select', { id: 'r-cat' });
+    Object.keys(NOMBRE_CATEGORIA).forEach(function (k) {
+      categoria.appendChild(el('option', { value: k, text: NOMBRE_CATEGORIA[k] }));
+    });
+    var casaSel = el('select', { id: 'r-casa' }, [el('option', { value: '', text: 'No sé o no aplica' })]);
+    var desc = el('textarea', { id: 'r-desc', rows: '4', maxlength: '1000' });
+    var foto = el('input', { type: 'file', id: 'r-foto', accept: 'image/*' });
+    var anon = el('input', { type: 'checkbox', id: 'r-anon' });
+    var btn = el('button', { class: 'btn-primario', type: 'submit', text: 'Enviar reporte' });
+
+    sb.from('casas').select('id, codigo').then(function (r) {
+      if (r && r.data) r.data.slice().sort(compararCasas).forEach(function (c) {
+        casaSel.appendChild(el('option', { value: c.id, text: c.codigo }));
+      });
+    });
+
+    var form = el('form', { class: 'tarjeta', novalidate: 'novalidate' }, [
+      msg,
+      el('div', { class: 'grid-form' }, [
+        el('div', { class: 'campo' }, [el('label', { for: 'r-cat', text: 'Tipo de reporte' }), categoria]),
+        el('div', { class: 'campo' }, [el('label', { for: 'r-casa', text: 'Casa reportada (si la conoce)' }), casaSel])
+      ]),
+      el('div', { class: 'campo' }, [el('label', { for: 'r-desc', text: 'Qué ocurrió' }), desc]),
+      el('div', { class: 'campo' }, [el('label', { for: 'r-foto', text: 'Foto de evidencia (opcional)' }), foto]),
+      el('div', { class: 'campo' }, [
+        el('label', { class: 'check-linea', for: 'r-anon' }, [anon, el('span', { text: 'Enviar de forma anónima' })]),
+        el('p', { class: 'ayuda', text: 'Si lo marca, el reporte no guarda su nombre ni su casa, y usted no podrá verlo después en su lista.' })
+      ]),
+      btn
+    ]);
+    raiz.appendChild(form);
+
+    function aviso(texto, clase) { msg.className = 'mensaje ' + clase; msg.textContent = texto; msg.hidden = false; }
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var texto = desc.value.trim();
+      if (texto.length < 10) { aviso('Describa lo ocurrido con al menos 10 letras.', 'error'); return; }
+      btn.disabled = true; btn.textContent = 'Enviando…';
+      var ruta = null;
+      try {
+        if (foto.files && foto.files[0]) {
+          var blob = await comprimirImagen(foto.files[0], 1280, 0.8);
+          ruta = (anon.checked ? 'anonimo' : miId) + '/' + crypto.randomUUID() + '.jpg';
+          var up = await sb.storage.from(BUCKET_REPORTES).upload(ruta, blob, { contentType: 'image/jpeg' });
+          if (up.error) throw new Error('No se pudo subir la foto. Intente de nuevo.');
+        }
+        var ins = await sb.from('reportes').insert({
+          categoria: categoria.value,
+          casa_reportada_id: casaSel.value || null,
+          descripcion: texto,
+          foto_path: ruta,
+          anonimo: anon.checked
+        });
+        if (ins.error) {
+          if (ruta) await sb.storage.from(BUCKET_REPORTES).remove([ruta]);
+          throw new Error('No se pudo enviar el reporte. Intente de nuevo.');
+        }
+        aviso(anon.checked ? 'Reporte anónimo enviado. Gracias por avisar.' : 'Reporte enviado. Gracias por avisar.', 'ok');
+        desc.value = ''; foto.value = ''; anon.checked = false; casaSel.value = ''; categoria.selectedIndex = 0;
+        misReportes();
+      } catch (err) {
+        aviso(err.message || 'No se pudo enviar el reporte.', 'error');
+      }
+      btn.disabled = false; btn.textContent = 'Enviar reporte';
+    });
+
+    raiz.appendChild(el('h2', { text: 'Mis reportes' }));
+    raiz.appendChild(el('p', { class: 'proximo', text: 'Aquí solo aparecen los reportes enviados con su nombre. Los anónimos no se pueden consultar.' }));
+    var lista = el('div');
+    raiz.appendChild(lista);
+
+    async function misReportes() {
+      var r = await sb.from('reportes').select(CAMPOS_REPORTE).order('creado_en', { ascending: false }).limit(30);
+      lista.textContent = '';
+      if (r.error) { lista.appendChild(el('p', { class: 'mensaje error', text: 'No se pudo cargar sus reportes.' })); return; }
+      if (!r.data.length) { lista.appendChild(el('p', { class: 'vacio', text: 'Todavía no ha enviado reportes con su nombre.' })); return; }
+      r.data.forEach(function (rep) { lista.appendChild(tarjetaReporte(rep, false, null)); });
+    }
+    misReportes();
   }
 
   /* ---------- guardia ---------- */
@@ -703,25 +909,73 @@
 
   /* ---------- administrador ---------- */
   async function vistaAdmin(miId) {
-    $contenido.appendChild(el('h2', { text: 'Visitas recientes' }));
+    var pR = el('div'), pV = el('div'), pU = el('div');
+    pestanas([{ titulo: 'Reportes', nodo: pR }, { titulo: 'Visitas', nodo: pV }, { titulo: 'Usuarios', nodo: pU }]);
+    await Promise.all([panelReportesAdmin(pR), panelVisitasAdmin(pV), panelUsuarios(pU, miId)]);
+  }
+
+  async function panelReportesAdmin(raiz) {
+    var titulo = el('h2', { text: 'Reportes de convivencia' });
+    raiz.appendChild(titulo);
+    var filtro = el('select', { id: 'rep-filtro' }, [
+      el('option', { value: 'pendientes', text: 'Pendientes (nuevos y en revisión)' }),
+      el('option', { value: 'todos', text: 'Todos' }),
+      el('option', { value: 'cerrados', text: 'Atendidos y descartados' })
+    ]);
+    raiz.appendChild(el('div', { class: 'buscador' }, [el('label', { for: 'rep-filtro', text: 'Mostrar' }), filtro]));
+    var lista = el('div');
+    raiz.appendChild(lista);
+    var datos = [];
+
+    function pintar() {
+      var f = filtro.value;
+      var vistos = datos.filter(function (r) {
+        if (f === 'todos') return true;
+        var abierto = r.estado === 'nuevo' || r.estado === 'en_revision';
+        return f === 'pendientes' ? abierto : !abierto;
+      });
+      lista.textContent = '';
+      if (!vistos.length) { lista.appendChild(el('p', { class: 'vacio', text: 'No hay reportes en esta lista.' })); return; }
+      vistos.forEach(function (r) { lista.appendChild(tarjetaReporte(r, true, cargar)); });
+    }
+
+    async function cargar() {
+      var r = await sb.from('reportes').select(CAMPOS_REPORTE).order('creado_en', { ascending: false }).limit(100);
+      if (r.error) {
+        lista.textContent = '';
+        lista.appendChild(el('p', { class: 'mensaje error', text: 'No se pudo cargar los reportes.' }));
+        return;
+      }
+      datos = r.data;
+      var nuevos = datos.filter(function (x) { return x.estado === 'nuevo'; }).length;
+      titulo.textContent = 'Reportes de convivencia' + (nuevos ? ' · ' + nuevos + (nuevos === 1 ? ' nuevo' : ' nuevos') : '');
+      pintar();
+    }
+
+    filtro.addEventListener('change', pintar);
+    await cargar();
+  }
+
+  async function panelVisitasAdmin(raiz) {
+    raiz.appendChild(el('h2', { text: 'Visitas recientes' }));
     var listaV = el('div');
-    $contenido.appendChild(listaV);
+    raiz.appendChild(listaV);
     var rv = await sb.from('visitas').select(CAMPOS_VISITA).order('creado_en', { ascending: false }).limit(50);
     if (rv.error) listaV.appendChild(el('p', { class: 'mensaje error', text: 'No se pudo cargar las visitas.' }));
     else if (!rv.data.length) listaV.appendChild(el('p', { class: 'vacio', text: 'Todavía no hay visitas registradas.' }));
     else rv.data.forEach(function (v) { listaV.appendChild(tarjetaVisita(v, { mostrarCasa: true, foto: true })); });
+  }
 
-    $contenido.appendChild(el('h2', { text: 'Usuarios' }));
-    $contenido.appendChild(el('p', { class: 'proximo',
+  async function panelUsuarios(raiz, miId) {
+    raiz.appendChild(el('h2', { text: 'Usuarios' }));
+    raiz.appendChild(el('p', { class: 'proximo',
       text: 'Los usuarios nuevos se crean en Supabase (Authentication → Users). Aparecen aquí con su correo como nombre: cámbielo y asigne rol y casa.' }));
 
-    $contenido.appendChild(el('div', { class: 'buscador' }, [
-      el('label', { for: 'filtro', text: 'Buscar por nombre' }),
-      el('input', { id: 'filtro', type: 'search', autocomplete: 'off' })
-    ]));
+    var filtroU = el('input', { id: 'filtro', type: 'search', autocomplete: 'off' });
+    raiz.appendChild(el('div', { class: 'buscador' }, [el('label', { for: 'filtro', text: 'Buscar por nombre' }), filtroU]));
 
     var lista = el('div', { id: 'lista-usuarios' });
-    $contenido.appendChild(lista);
+    raiz.appendChild(lista);
 
     var rc = await sb.from('casas').select('id, codigo');
     var rp = await sb.from('perfiles').select('id, nombre, rol, activo, casa_id').order('nombre');
@@ -734,7 +988,7 @@
     filas.forEach(function (f) { lista.appendChild(f.nodo); });
     if (!filas.length) lista.appendChild(el('p', { class: 'vacio', text: 'No hay usuarios todavía.' }));
 
-    document.getElementById('filtro').addEventListener('input', function (e) {
+    filtroU.addEventListener('input', function (e) {
       var q = e.target.value.trim().toLowerCase();
       filas.forEach(function (f) { f.nodo.hidden = q && f.perfil.nombre.toLowerCase().indexOf(q) === -1; });
     });
