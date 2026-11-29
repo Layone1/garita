@@ -401,13 +401,14 @@
 
   /* ---------- tarjeta de visita (compartida) ---------- */
   async function verFoto(path, contenedor, boton, bucket) {
-    if (contenedor.firstChild) { contenedor.textContent = ''; boton.textContent = 'Ver foto'; return; }
+    if (!boton.dataset.txt) boton.dataset.txt = boton.textContent;
+    if (contenedor.firstChild) { contenedor.textContent = ''; boton.textContent = boton.dataset.txt; return; }
     boton.disabled = true;
     var r = await sb.storage.from(bucket || BUCKET).createSignedUrl(path, 600);
     boton.disabled = false;
     if (r.error || !r.data) { contenedor.appendChild(el('p', { class: 'estado error', text: 'No se pudo cargar la foto.' })); return; }
-    contenedor.appendChild(el('img', { src: r.data.signedUrl, alt: 'Foto de la visita' }));
-    boton.textContent = 'Ocultar foto';
+    contenedor.appendChild(el('img', { src: r.data.signedUrl, alt: 'Documento de la visita' }));
+    boton.textContent = 'Ocultar';
   }
 
   function tarjetaVisita(v, op) {
@@ -424,7 +425,7 @@
     var zonaFoto = el('div');
 
     if (op.foto && v.foto_path) {
-      var bFoto = el('button', { class: 'btn-sec', type: 'button', text: 'Ver foto' });
+      var bFoto = el('button', { class: 'btn-sec', type: 'button', text: 'Ver DPI o licencia' });
       bFoto.addEventListener('click', function () { verFoto(v.foto_path, zonaFoto, bFoto); });
       acciones.appendChild(bFoto);
     }
@@ -514,7 +515,7 @@
         el('div', { class: 'campo' }, [el('label', { for: 'v-tipo', text: 'Cómo ingresa' }), tipo]),
         campoPlaca
       ]),
-      el('div', { class: 'campo' }, [el('label', { for: 'v-foto', text: 'Foto de la visita (persona o vehículo)' }), foto]),
+      el('div', { class: 'campo' }, [el('label', { for: 'v-foto', text: 'Suba una foto del DPI o de la licencia de la visita' }), foto]),
       btn
     ]);
     raiz.appendChild(form);
@@ -530,7 +531,7 @@
       if (!n) { aviso('Escriba el nombre de la visita.', 'error'); return; }
       if (tipo.value !== 'peatonal' && !pl) { aviso('Escriba la placa del vehículo.', 'error'); return; }
       if (!fecha.value || fecha.value < hoyISO()) { aviso('Elija una fecha válida (hoy o después).', 'error'); return; }
-      if (!foto.files || !foto.files[0]) { aviso('Agregue una foto de la visita.', 'error'); return; }
+      if (!foto.files || !foto.files[0]) { aviso('Suba la foto del DPI o de la licencia de la visita.', 'error'); return; }
 
       btn.disabled = true; btn.textContent = 'Guardando…';
       var ruta = null;
