@@ -152,7 +152,7 @@
     display: grid; gap: 12px; grid-template-columns: 1fr;
   }
   @media (min-width: 640px) {
-    .usuario { grid-template-columns: 1.4fr 1fr 1fr; align-items: end; }
+    .usuario { grid-template-columns: 1.4fr 1fr 1fr 1fr; align-items: end; }
     .usuario .fila-pie { grid-column: 1 / -1; }
   }
   .fila-pie { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -187,6 +187,18 @@
     text-decoration: none; font-weight: 600;
   }
   .enlace-boton:hover { border-color: var(--primario); }
+  .qr-img { display: block; width: 240px; max-width: 100%; height: auto; image-rendering: pixelated; background: #fff; border-radius: 10px; border: 1px solid var(--linea); margin-top: 12px; }
+  .veredicto { font-size: 17px; font-weight: 700; padding: 14px 16px; margin: 0 0 12px; }
+  .escaner {
+    position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, .92);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 16px; padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px));
+  }
+  .escaner video { width: 100%; max-width: 480px; max-height: 65vh; border-radius: 14px; background: #000; object-fit: cover; }
+  .escaner p { color: #fff; text-align: center; margin: 0; }
+  .escaner button { background: #fff; color: #12201c; border-color: #fff; }
+  details.tarjeta { margin: 16px 0; }
+  details.tarjeta summary { font-weight: 700; cursor: pointer; min-height: 24px; }
   .alertas-caja { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 12px; }
   .alertas-caja .proximo { margin: 0; flex: 1; min-width: 200px; }
   .alerta {
@@ -227,6 +239,10 @@
         <input id="reg-correo" type="email" autocomplete="email" inputmode="email">
       </div>
       <div class="campo">
+        <label for="reg-tel">Teléfono (solo lo ve la garita)</label>
+        <input id="reg-tel" type="text" autocomplete="tel" inputmode="tel">
+      </div>
+      <div class="campo">
         <label for="reg-clave">Contraseña (mínimo 8 caracteres)</label>
         <input id="reg-clave" type="password" autocomplete="new-password">
       </div>
@@ -254,6 +270,8 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.109.0/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 (function () {
   'use strict';
@@ -374,6 +392,156 @@
     });
   }
 
+  /* ---------- códigos QR ---------- */
+  var visitaDesdeEnlace = new URLSearchParams(window.location.search).get('v');
+  if (visitaDesdeEnlace) { try { window.history.replaceState(null, '', window.location.pathname); } catch (e) {} }
+
+  var PATRON_ID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+  function extraerId(texto) {
+    var m = String(texto || '').match(PATRON_ID);
+    return m ? m[0].toLowerCase() : null;
+  }
+  function textoQR(id) { return window.location.origin + window.location.pathname + '?v=' + id; }
+  function dataUrlQR(texto) {
+    var qr = qrcode(0, 'M');
+    qr.addData(texto);
+    qr.make();
+    return qr.createDataURL(8, 4);
+  }
+
+  function crearImagenQR(v) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () {
+        var W = 640, H = 820;
+        var c = document.createElement('canvas');
+        c.width = W; c.height = H;
+        var g = c.getContext('2d');
+        g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+        g.fillStyle = '#1d5c4e'; g.fillRect(0, 0, W, 96);
+        g.textAlign = 'center';
+        g.fillStyle = '#ffffff';
+        g.font = '700 30px Figtree, system-ui, sans-serif';
+        g.fillText('Garita · Cañada de San José', W / 2, 60);
+        g.imageSmoothingEnabled = false;
+        g.drawImage(img, 70, 130, 500, 500);
+        g.imageSmoothingEnabled = true;
+        var nombre = v.nombre_visita;
+        g.fillStyle = '#12201c';
+        g.font = '700 34px Figtree, system-ui, sans-serif';
+        while (g.measureText(nombre).width > 560 && nombre.length > 4) nombre = nombre.slice(0, -2);
+        if (nombre !== v.nombre_visita) nombre += '…';
+        g.fillText(nombre, W / 2, 690);
+        g.fillStyle = '#4c5f59';
+        g.font = '500 26px Figtree, system-ui, sans-serif';
+        g.fillText('Casa ' + (v.casas ? v.casas.codigo : '') + ' · ' + fechaLinda(v.fecha_visita), W / 2, 735);
+        g.fillText('Muestre este código en la garita', W / 2, 780);
+        c.toBlob(function (b) { if (b) resolve(b); else reject(new Error('No se pudo crear la imagen.')); }, 'image/png');
+      };
+      img.onerror = function () { reject(new Error('No se pudo crear la imagen.')); };
+      img.src = dataUrlQR(textoQR(v.id));
+    });
+  }
+
+  async function compartirQR(v, estado, boton) {
+    if (typeof qrcode === 'undefined') { estado.className = 'estado error'; estado.textContent = 'No se pudo generar el QR. Revise su conexión.'; return; }
+    boton.disabled = true;
+    estado.className = 'estado';
+    estado.textContent = 'Preparando…';
+    try {
+      var blob = await crearImagenQR(v);
+      var nombreArchivo = 'visita-' + v.nombre_visita.replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '.png';
+      var archivo = new File([blob], nombreArchivo, { type: 'image/png' });
+      var casa = v.casas ? v.casas.codigo : '';
+      var texto = 'Autorización de visita para ' + v.nombre_visita + ' en la casa ' + casa + ' (' + fechaLinda(v.fecha_visita) + '). Muestre este código QR en la garita.';
+      if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
+        await navigator.share({ files: [archivo], text: texto });
+        estado.textContent = '';
+      } else {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = nombreArchivo;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        estado.className = 'estado ok';
+        estado.textContent = 'Imagen descargada. Envíela a su visita.';
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') { estado.textContent = ''; }
+      else { estado.className = 'estado error'; estado.textContent = 'No se pudo compartir el QR.'; }
+    }
+    boton.disabled = false;
+  }
+
+  function abrirEscaner(alLeer) {
+    var video = el('video', { playsinline: 'true', autoplay: 'true' });
+    video.muted = true;
+    var info = el('p', { text: 'Apunte la cámara al código QR de la visita.' });
+    var cancelar = el('button', { type: 'button', text: 'Cancelar' });
+    var capa = el('div', { class: 'escaner', role: 'dialog', 'aria-label': 'Escáner de código QR' }, [video, info, cancelar]);
+    document.body.appendChild(capa);
+
+    var flujo = null, activo = true, ultimo = 0;
+    var lienzo = document.createElement('canvas');
+    var ctx = lienzo.getContext('2d', { willReadFrequently: true });
+
+    function cerrar() {
+      activo = false;
+      if (flujo) flujo.getTracks().forEach(function (t) { t.stop(); });
+      capa.remove();
+    }
+    cancelar.addEventListener('click', cerrar);
+
+    function leer(t) {
+      if (!activo) return;
+      if (t - ultimo > 150 && video.readyState >= 2 && video.videoWidth) {
+        ultimo = t;
+        var esc = Math.min(1, 640 / Math.max(video.videoWidth, video.videoHeight));
+        lienzo.width = Math.round(video.videoWidth * esc);
+        lienzo.height = Math.round(video.videoHeight * esc);
+        ctx.drawImage(video, 0, 0, lienzo.width, lienzo.height);
+        var datos = ctx.getImageData(0, 0, lienzo.width, lienzo.height);
+        var r = window.jsQR ? window.jsQR(datos.data, datos.width, datos.height, { inversionAttempts: 'dontInvert' }) : null;
+        if (r && r.data) { cerrar(); alLeer(r.data); return; }
+      }
+      window.requestAnimationFrame(leer);
+    }
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      info.textContent = 'Este navegador no permite usar la cámara.';
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
+      .then(function (f) {
+        if (!activo) { f.getTracks().forEach(function (t) { t.stop(); }); return; }
+        flujo = f;
+        video.srcObject = f;
+        return video.play();
+      })
+      .then(function () { window.requestAnimationFrame(leer); })
+      .catch(function () { info.textContent = 'No se pudo abrir la cámara. Permita el acceso a la cámara en el navegador.'; });
+  }
+
+  /* ---------- limpieza de fotos (5 días después de la visita) ---------- */
+  function fechaISOHaceDias(n) {
+    var d = new Date();
+    d.setDate(d.getDate() - n);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  async function limpiarFotosViejas() {
+    try {
+      var r = await sb.from('visitas').select('id, foto_path')
+        .not('foto_path', 'is', null)
+        .lt('fecha_visita', fechaISOHaceDias(5))
+        .limit(200);
+      if (r.error || !r.data || !r.data.length) return;
+      var del = await sb.storage.from(BUCKET).remove(r.data.map(function (x) { return x.foto_path; }));
+      if (del.error) return;
+      await sb.rpc('marcar_fotos_borradas', { p_ids: r.data.map(function (x) { return x.id; }) });
+    } catch (e) { /* se reintenta la próxima vez */ }
+  }
+
   /* ---------- sesión ---------- */
   async function iniciar() {
     var r = await sb.auth.getSession();
@@ -424,14 +592,16 @@
     var correo = document.getElementById('reg-correo').value.trim();
     var clave = document.getElementById('reg-clave').value;
     var codigo = document.getElementById('reg-codigo').value.trim().toUpperCase();
+    var tel = document.getElementById('reg-tel').value.trim();
     if (nombre.length < 3) { avisoRegistro('Escriba su nombre completo.', 'error'); return; }
     if (!correo || correo.indexOf('@') < 1) { avisoRegistro('Escriba un correo válido.', 'error'); return; }
+    if (tel.replace(/\D/g, '').length < 8) { avisoRegistro('Escriba su número de teléfono (mínimo 8 dígitos).', 'error'); return; }
     if (clave.length < 8) { avisoRegistro('La contraseña debe tener al menos 8 caracteres.', 'error'); return; }
     if (!codigo) { avisoRegistro('Escriba el código de su casa.', 'error'); return; }
 
     $btnRegistrar.disabled = true;
     $btnRegistrar.textContent = 'Creando cuenta…';
-    var r = await sb.auth.signUp({ email: correo, password: clave, options: { data: { nombre: nombre, codigo: codigo } } });
+    var r = await sb.auth.signUp({ email: correo, password: clave, options: { data: { nombre: nombre, codigo: codigo, telefono: tel } } });
     $btnRegistrar.disabled = false;
     $btnRegistrar.textContent = 'Crear cuenta';
 
@@ -465,7 +635,7 @@
   async function cargarPerfil(usuario) {
     detenerTemporizador();
     var r = await sb.from('perfiles')
-      .select('nombre, rol, activo, casa_id, casas(codigo)')
+      .select('nombre, rol, activo, casa_id, telefono, casas(codigo)')
       .eq('id', usuario.id)
       .maybeSingle();
 
@@ -494,6 +664,8 @@
     if (p.rol === 'admin') await vistaAdmin(usuario.id);
     else if (p.rol === 'guardia') vistaGuardia();
     else vistaResidente(p, usuario.id);
+    visitaDesdeEnlace = null;
+    if (p.rol === 'admin' || p.rol === 'guardia') limpiarFotosViejas();
 
     mostrarApp();
   }
@@ -522,11 +694,27 @@
     var acciones = el('div', { class: 'visita-acciones' });
     var estado = el('span', { class: 'estado', role: 'status' });
     var zonaFoto = el('div');
+    var zonaQR = null;
 
     if (op.foto && v.foto_path) {
       var bFoto = el('button', { class: 'btn-sec', type: 'button', text: 'Ver DPI o licencia' });
       bFoto.addEventListener('click', function () { verFoto(v.foto_path, zonaFoto, bFoto); });
       acciones.appendChild(bFoto);
+    }
+    if (op.qr && v.estado === 'autorizada') {
+      zonaQR = el('div');
+      var bQR = el('button', { class: 'btn-sec', type: 'button', text: 'Ver QR' });
+      bQR.addEventListener('click', function () {
+        if (zonaQR.firstChild) { zonaQR.textContent = ''; bQR.textContent = 'Ver QR'; return; }
+        if (typeof qrcode === 'undefined') { estado.className = 'estado error'; estado.textContent = 'No se pudo generar el QR. Revise su conexión.'; return; }
+        zonaQR.appendChild(el('img', { class: 'qr-img', src: dataUrlQR(textoQR(v.id)), alt: 'Código QR de la visita' }));
+        zonaQR.appendChild(el('p', { class: 'visita-datos', text: 'Envíe este QR a su visita. Debe mostrarlo en la garita.' }));
+        bQR.textContent = 'Ocultar QR';
+      });
+      acciones.appendChild(bQR);
+      var bComp = el('button', { class: 'btn-sec', type: 'button', text: 'Compartir QR' });
+      bComp.addEventListener('click', function () { compartirQR(v, estado, bComp); });
+      acciones.appendChild(bComp);
     }
     if (op.ingreso && v.estado === 'autorizada') {
       var bIng = el('button', { class: 'btn-primario', type: 'button', text: 'Registrar ingreso', style: 'width:auto' });
@@ -575,6 +763,8 @@
       el('p', { class: 'visita-datos', text: l1 }),
       el('p', { class: 'visita-datos', text: l2 }),
       acciones.children.length ? acciones : null,
+      zonaQR,
+      (op.foto && !v.foto_path) ? el('p', { class: 'visita-datos', text: 'Foto del documento eliminada (pasaron más de 5 días).' }) : null,
       zonaFoto
     ]);
   }
@@ -614,7 +804,11 @@
         el('div', { class: 'campo' }, [el('label', { for: 'v-tipo', text: 'Cómo ingresa' }), tipo]),
         campoPlaca
       ]),
-      el('div', { class: 'campo' }, [el('label', { for: 'v-foto', text: 'Suba una foto del DPI o de la licencia de la visita' }), foto]),
+      el('div', { class: 'campo' }, [
+        el('label', { for: 'v-foto', text: 'Suba una foto del DPI o de la licencia de la visita' }),
+        foto,
+        el('p', { class: 'ayuda', style: 'margin-bottom:0', text: 'La foto solo sirve para identificar a la visita y se elimina automáticamente 5 días después de la fecha de la visita.' })
+      ]),
       btn
     ]);
     raiz.appendChild(form);
@@ -651,7 +845,7 @@
           await sb.storage.from(BUCKET).remove([ruta]);
           throw new Error('No se pudo guardar la autorización. Intente de nuevo.');
         }
-        aviso('Visita autorizada. El guardia la verá en garita.', 'ok');
+        aviso('Visita autorizada. Toque “Ver QR” o “Compartir QR” en la lista para enviárselo a su visita.', 'ok');
         nombre.value = ''; placa.value = ''; foto.value = ''; tipo.value = 'carro';
         campoPlaca.hidden = false; fecha.value = hoyISO();
         refrescar();
@@ -671,7 +865,7 @@
       if (r.error) { lista.appendChild(el('p', { class: 'mensaje error', text: 'No se pudo cargar las visitas.' })); return; }
       if (!r.data.length) { lista.appendChild(el('p', { class: 'vacio', text: 'Todavía no ha autorizado visitas.' })); return; }
       r.data.forEach(function (v) {
-        lista.appendChild(tarjetaVisita(v, { cancelar: true, alCambiar: refrescar }));
+        lista.appendChild(tarjetaVisita(v, { cancelar: true, qr: true, alCambiar: refrescar }));
       });
     }
     refrescar();
@@ -679,10 +873,44 @@
 
 
   function vistaResidente(p, miId) {
-    var pV = el('div'), pR = el('div');
+    var pV = el('div'), pR = el('div'), pP = el('div');
+    var avisoTel = p.telefono ? null : el('p', { class: 'mensaje aviso', text: 'Agregue su teléfono en la pestaña “Mi perfil” para que la garita pueda llamarle.' });
+    if (avisoTel) pV.appendChild(avisoTel);
     panelVisitas(p, miId, pV);
     panelReportes(miId, pR);
-    pestanas([{ titulo: 'Visitas', nodo: pV }, { titulo: 'Reportes', nodo: pR }]);
+    panelPerfil(p, pP, avisoTel);
+    pestanas([{ titulo: 'Visitas', nodo: pV }, { titulo: 'Reportes', nodo: pR }, { titulo: 'Mi perfil', nodo: pP }]);
+  }
+
+  function panelPerfil(p, raiz, avisoTel) {
+    raiz.appendChild(el('h2', { text: 'Mi perfil' }));
+    var msg = el('p', { class: 'mensaje', role: 'status', hidden: 'hidden' });
+    var tel = el('input', { type: 'text', id: 'perf-tel', value: p.telefono || '', inputmode: 'tel', maxlength: '20', autocomplete: 'tel' });
+    var btn = el('button', { class: 'btn-primario', type: 'submit', text: 'Guardar teléfono' });
+    var form = el('form', { class: 'tarjeta', novalidate: 'novalidate' }, [
+      msg,
+      el('p', { class: 'proximo', text: 'Su teléfono lo ve solo la garita, para llamarle cuando llegue alguien a su casa sin autorización.' }),
+      el('div', { class: 'campo' }, [el('label', { for: 'perf-tel', text: 'Teléfono' }), tel]),
+      btn
+    ]);
+    raiz.appendChild(form);
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (tel.value.replace(/\D/g, '').length < 8) {
+        msg.className = 'mensaje error'; msg.textContent = 'Escriba un teléfono de al menos 8 dígitos.'; msg.hidden = false; return;
+      }
+      btn.disabled = true; btn.textContent = 'Guardando…';
+      var r = await sb.rpc('guardar_mi_telefono', { p_tel: tel.value.trim() });
+      btn.disabled = false; btn.textContent = 'Guardar teléfono';
+      if (r.error || r.data !== true) {
+        msg.className = 'mensaje error'; msg.textContent = 'No se pudo guardar. Intente de nuevo.';
+      } else {
+        p.telefono = tel.value.trim();
+        msg.className = 'mensaje ok'; msg.textContent = 'Teléfono guardado.';
+        if (avisoTel) avisoTel.hidden = true;
+      }
+      msg.hidden = false;
+    });
   }
 
   function pestanas(paneles) {
@@ -891,6 +1119,46 @@
 
   function vistaGuardia() {
     $contenido.appendChild(el('h2', { text: 'Visitas de hoy y personas dentro' }));
+    var bEscanear = el('button', { class: 'btn-primario', type: 'button', text: 'Escanear QR de una visita' });
+    $contenido.appendChild(bEscanear);
+    var resultadoQR = el('div', { style: 'margin-top:16px' });
+    $contenido.appendChild(resultadoQR);
+
+    var inCasa = el('input', { type: 'search', id: 'g-casa', autocomplete: 'off', placeholder: 'Ej. P/14' });
+    var bLlamar = el('button', { class: 'btn-sec', type: 'button', text: 'Buscar' });
+    var resLlamar = el('div');
+    $contenido.appendChild(el('details', { class: 'tarjeta' }, [
+      el('summary', { text: 'Llamar a una casa (visita sin autorización)' }),
+      el('div', { class: 'barra-guardia' }, [
+        el('div', {}, [el('label', { for: 'g-casa', text: 'Casa' }), inCasa]),
+        bLlamar
+      ]),
+      resLlamar
+    ]));
+
+    async function buscarCasa() {
+      var codigo = inCasa.value.trim();
+      resLlamar.textContent = '';
+      if (!codigo) return;
+      var r = await sb.rpc('residentes_de_casa', { p_casa: codigo });
+      if (r.error) { resLlamar.appendChild(el('p', { class: 'mensaje error', text: 'No se pudo buscar. Intente de nuevo.' })); return; }
+      if (!r.data || !r.data.length) {
+        resLlamar.appendChild(el('p', { class: 'mensaje aviso', text: 'No hay residentes registrados en esa casa. Revise que el código de casa esté bien escrito.' }));
+        return;
+      }
+      r.data.forEach(function (x) {
+        var tel = String(x.telefono || '').replace(/[^\d+]/g, '');
+        resLlamar.appendChild(el('div', { class: 'visita' }, [
+          el('div', { class: 'visita-cab' }, [
+            el('p', { class: 'visita-nombre', text: x.nombre }),
+            tel ? el('a', { class: 'enlace-boton', href: 'tel:' + tel, text: 'Llamar' }) : el('span', { class: 'estado', text: 'Sin teléfono registrado' })
+          ]),
+          tel ? el('p', { class: 'visita-datos', text: x.telefono }) : null
+        ]));
+      });
+    }
+    bLlamar.addEventListener('click', buscarCasa);
+    inCasa.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); buscarCasa(); } });
 
     var bAlertas = el('button', { class: 'btn-sec', type: 'button', text: 'Activar alertas' });
     var infoAlertas = el('p', { class: 'proximo',
@@ -995,9 +1263,50 @@
       pintar();
     }
 
+    async function mostrarResultadoQR(id) {
+      resultadoQR.textContent = '';
+      resultadoQR.appendChild(el('p', { class: 'proximo', text: 'Buscando autorización…' }));
+      var r = await sb.from('visitas').select(CAMPOS_VISITA).eq('id', id).maybeSingle();
+      resultadoQR.textContent = '';
+      var bCerrar = el('button', { class: 'btn-sec', type: 'button', text: 'Cerrar resultado' });
+      bCerrar.addEventListener('click', function () { resultadoQR.textContent = ''; });
+      if (r.error || !r.data) {
+        resultadoQR.appendChild(el('p', { class: 'mensaje error veredicto', text: 'QR NO VÁLIDO: no hay una autorización con ese código. No permita el ingreso hasta confirmar con el residente.' }));
+        resultadoQR.appendChild(bCerrar);
+        return;
+      }
+      var v = r.data, permitir = false, clase, texto;
+      if (v.estado === 'cancelada') { clase = 'error'; texto = 'CANCELADA: el residente canceló esta autorización. No permita el ingreso.'; }
+      else if (v.estado === 'ingresada') { clase = 'aviso'; texto = 'YA INGRESÓ a las ' + horaLinda(v.ingreso_en) + '. Si va de salida, registre la salida.'; }
+      else if (v.estado === 'salio') { clase = 'aviso'; texto = 'YA SALIÓ a las ' + horaLinda(v.salida_en) + '. Esta autorización ya fue usada.'; }
+      else if (v.fecha_visita !== hoyISO()) { clase = 'aviso'; texto = 'AUTORIZADA PARA OTRA FECHA: ' + fechaLinda(v.fecha_visita) + '. No corresponde a hoy.'; }
+      else { clase = 'ok'; texto = 'AUTORIZADA: puede ingresar. Verifique la foto y la placa.'; permitir = true; }
+      resultadoQR.appendChild(el('p', { class: 'mensaje ' + clase + ' veredicto', text: texto }));
+      resultadoQR.appendChild(tarjetaVisita(v, {
+        mostrarCasa: true, foto: true, ingreso: permitir, salida: true,
+        alCambiar: function () { resultadoQR.textContent = ''; cargar(); }
+      }));
+      resultadoQR.appendChild(bCerrar);
+    }
+
+    bEscanear.addEventListener('click', function () {
+      abrirEscaner(function (texto) {
+        var id = extraerId(texto);
+        if (!id) {
+          resultadoQR.textContent = '';
+          resultadoQR.appendChild(el('p', { class: 'mensaje error veredicto', text: 'Ese código QR no es de una visita de Garita.' }));
+        } else mostrarResultadoQR(id);
+      });
+    });
+
     buscar.addEventListener('input', pintar);
     bAct.addEventListener('click', cargar);
     cargar();
+    if (visitaDesdeEnlace) {
+      var idEnlace = extraerId(visitaDesdeEnlace);
+      visitaDesdeEnlace = null;
+      if (idEnlace) mostrarResultadoQR(idEnlace);
+    }
     temporizador = setInterval(function () { if (!document.hidden) cargar(); }, 15000);
 
     try {
@@ -1171,7 +1480,7 @@
     raiz.appendChild(lista);
 
     var rc = await sb.from('casas').select('id, codigo');
-    var rp = await sb.from('perfiles').select('id, nombre, rol, activo, casa_id').order('nombre');
+    var rp = await sb.from('perfiles').select('id, nombre, rol, activo, casa_id, telefono').order('nombre');
     if (rc.error || rp.error) {
       lista.appendChild(el('p', { class: 'mensaje error', text: 'No se pudo cargar la lista de usuarios. Intente de nuevo.' }));
       return;
@@ -1205,6 +1514,7 @@
     casas.forEach(function (c) { casa.appendChild(el('option', { value: c.id, text: c.codigo })); });
     casa.value = p.casa_id || '';
 
+    var tel = el('input', { type: 'text', id: id + '-t', value: p.telefono || '', inputmode: 'tel', maxlength: '20' });
     var activo = el('input', { type: 'checkbox', id: id + '-a', checked: p.activo });
     if (esYo) activo.disabled = true;
 
@@ -1217,7 +1527,7 @@
       guardar.disabled = true;
       estado.className = 'estado';
       estado.textContent = 'Guardando…';
-      var cambios = { nombre: nuevoNombre, casa_id: casa.value || null };
+      var cambios = { nombre: nuevoNombre, casa_id: casa.value || null, telefono: tel.value.trim() || null };
       if (!esYo) { cambios.rol = rol.value; cambios.activo = activo.checked; }
       var r = await sb.from('perfiles').update(cambios).eq('id', p.id).select('id');
       guardar.disabled = false;
@@ -1241,6 +1551,7 @@
       el('div', {}, [el('label', { for: id + '-n', text: 'Nombre' }), nombre]),
       el('div', {}, [el('label', { for: id + '-r', text: 'Rol' }), rol]),
       el('div', {}, [el('label', { for: id + '-c', text: 'Casa' }), casa]),
+      el('div', {}, [el('label', { for: id + '-t', text: 'Teléfono' }), tel]),
       pie
     ]);
   }
