@@ -118,6 +118,11 @@
   }
   .barra-titulo { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .barra-marca { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .instalar-caja { display: flex; align-items: center; gap: 12px; background: var(--superficie); border: 1px solid var(--linea); border-radius: 14px; padding: 12px; margin: 0 0 16px; }
+  .instalar-caja img { width: 56px; height: 56px; border-radius: 12px; flex: none; }
+  .instalar-texto { flex: 1; min-width: 0; font-size: 14px; color: var(--tinta-suave); }
+  .instalar-texto strong { display: block; color: var(--tinta); font-size: 16px; margin-bottom: 2px; }
+  .instalar-caja button { width: auto; flex: none; padding: 0 16px; }
   .barra-botones { display: flex; align-items: center; gap: 8px; flex: none; }
   .logo-login { display: block; width: 96px; height: 96px; margin: 0 0 12px; }
   .logo-barra { width: 36px; height: 36px; flex: none; }
@@ -223,6 +228,14 @@
     <img class="logo-login" src="logo-app.png" alt="ConduGuar" width="96" height="96">
     <h1 class="marca">ConduGuar</h1>
     <p class="sub">Control de ingreso para su condominio</p>
+    <div class="instalar-caja" id="caja-instalar" hidden>
+      <img src="logo-app.png" alt="" width="56" height="56">
+      <div class="instalar-texto">
+        <strong>Descargue la app de ConduGuar</strong>
+        <span id="instalar-pasos">Tenga ConduGuar en su celular como una app más.</span>
+      </div>
+      <button class="btn-primario" id="btn-instalar-login" type="button">Descargar</button>
+    </div>
     <form class="tarjeta" id="form-login" novalidate>
       <p class="mensaje error" id="login-error" role="alert" hidden></p>
       <div class="campo">
@@ -256,8 +269,6 @@
       <button class="btn-primario" id="btn-registrar" type="submit">Crear cuenta</button>
     </form>
     <button class="btn-sec" id="btn-modo" type="button" style="width:100%; margin-top:14px">Crear cuenta nueva</button>
-    <button class="btn-sec btn-instalar" type="button" hidden style="width:100%; margin-top:10px">Instalar ConduGuar en este dispositivo</button>
-    <p class="ayuda" style="margin-top:16px">Para tenerla como app en el celular: en el menú del navegador elija “Agregar a pantalla de inicio”. En iPhone: botón Compartir → “Agregar a inicio”.</p>
   </div>
 </main>
 
@@ -1373,7 +1384,7 @@
         var pV = el('div'), pU = el('div'), pC = el('div');
         paneles.push({ titulo: 'Casas y códigos', nodo: pC });
         paneles.push({ titulo: 'Usuarios', nodo: pU });
-        paneles.push({ titulo: 'Visitas', nodo: pV });
+        paneles.push({ titulo: 'Historial', nodo: pV });
         panelCasas(pC, ctx);
         panelUsuarios(pU, miId, ctx);
         panelVisitasAdmin(pV, ctx);
@@ -1454,14 +1465,152 @@
   }
 
   async function panelVisitasAdmin(raiz, ctx) {
-    raiz.appendChild(el('h2', { text: 'Visitas recientes' }));
+    var CAMPOS_H = 'id, nombre_visitante, estado, valida_hasta, hora_ingreso, hora_salida, recurrente_id, creado_en, creado_por, registrado_por, casa_id, casas(numero)';
+    raiz.appendChild(el('h2', { text: 'Historial de visitas' }));
+    var dentroAhora = el('p', { class: 'resumen' });
+    raiz.appendChild(dentroAhora);
+
+    function isoLocal(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+    var hace = new Date(); hace.setDate(hace.getDate() - 6);
+    var fDesde = el('input', { type: 'date', id: 'h-desde', value: isoLocal(hace) });
+    var fHasta = el('input', { type: 'date', id: 'h-hasta', value: isoLocal(new Date()) });
+    var fCasa = el('select', { id: 'h-casa' }, [el('option', { value: '', text: 'Todas las casas' })]);
+    var fEstado = el('select', { id: 'h-estado' }, [
+      ['', 'Todos los estados'], ['autorizada', 'Autorizada (sin ingresar)'], ['ingresada', 'Dentro'],
+      ['finalizada', 'Salió'], ['cancelada', 'Cancelada']
+    ].map(function (o) { return el('option', { value: o[0], text: o[1] }); }));
+    var fBuscar = el('input', { type: 'search', id: 'h-buscar', autocomplete: 'off', placeholder: 'Nombre de la visita' });
+    var bVer = el('button', { class: 'btn-primario', type: 'submit', text: 'Ver historial', style: 'width:auto' });
+    var bCsv = el('button', { class: 'btn-sec', type: 'button', text: 'Descargar Excel (CSV)' });
+    var estado = el('span', { class: 'estado', role: 'status' });
+    var form = el('form', { class: 'tarjeta', novalidate: 'novalidate' }, [
+      el('div', { class: 'grid-form' }, [
+        el('div', { class: 'campo' }, [el('label', { for: 'h-desde', text: 'Desde' }), fDesde]),
+        el('div', { class: 'campo' }, [el('label', { for: 'h-hasta', text: 'Hasta' }), fHasta]),
+        el('div', { class: 'campo' }, [el('label', { for: 'h-casa', text: 'Casa' }), fCasa]),
+        el('div', { class: 'campo' }, [el('label', { for: 'h-estado', text: 'Estado' }), fEstado]),
+        el('div', { class: 'campo' }, [el('label', { for: 'h-buscar', text: 'Buscar por nombre' }), fBuscar])
+      ]),
+      el('div', { class: 'fila-pie' }, [bVer, bCsv, estado])
+    ]);
+    raiz.appendChild(form);
+    var resumen = el('p', { class: 'resumen', style: 'margin-top:16px' });
     var lista = el('div');
+    raiz.appendChild(resumen);
     raiz.appendChild(lista);
-    var r = await sb.from('visitas').select(CAMPOS_VISITA).eq('condominio_id', ctx.condominioId)
-      .order('creado_en', { ascending: false }).limit(50);
-    if (r.error) lista.appendChild(el('p', { class: 'mensaje error', text: 'No se pudo cargar las visitas.' }));
-    else if (!r.data.length) lista.appendChild(el('p', { class: 'vacio', text: 'Todavía no hay visitas registradas.' }));
-    else r.data.forEach(function (v) { lista.appendChild(tarjetaVisita(v, { mostrarCasa: true })); });
+
+    var nombres = {};
+
+    function rangoISO() {
+      var d = fDesde.value.split('-'), h = fHasta.value.split('-');
+      return [new Date(+d[0], +d[1] - 1, +d[2], 0, 0, 0).toISOString(), new Date(+h[0], +h[1] - 1, +h[2] + 1, 0, 0, 0).toISOString()];
+    }
+    function fechasValidas() {
+      if (!fDesde.value || !fHasta.value) { estado.className = 'estado error'; estado.textContent = 'Elija las dos fechas.'; return false; }
+      if (fDesde.value > fHasta.value) { estado.className = 'estado error'; estado.textContent = 'La fecha inicial no puede ser después de la final.'; return false; }
+      return true;
+    }
+    function filtrar(q) {
+      var r = rangoISO();
+      q = q.eq('condominio_id', ctx.condominioId).gte('creado_en', r[0]).lt('creado_en', r[1]);
+      if (fCasa.value) q = q.eq('casa_id', fCasa.value);
+      if (fEstado.value) q = q.eq('estado', fEstado.value);
+      var t = fBuscar.value.trim().replace(/[%,()*]/g, '');
+      if (t) q = q.ilike('nombre_visitante', '%' + t + '%');
+      return q;
+    }
+    function quien(id) { return (id && nombres[id]) || '—'; }
+
+    function pintar(datos, total) {
+      lista.textContent = '';
+      resumen.textContent = total + (total === 1 ? ' registro' : ' registros') +
+        (total > datos.length ? ' · se muestran los ' + datos.length + ' más recientes. Descargue el CSV para ver todos.' : '');
+      if (!datos.length) { lista.appendChild(el('p', { class: 'vacio', text: 'No hay visitas con esos filtros.' })); return; }
+      datos.forEach(function (v) {
+        var ef = estadoEfectivo(v);
+        var tiempos;
+        if (v.hora_ingreso) {
+          tiempos = 'Entrada: ' + fechaHora(v.hora_ingreso) + ' · ' +
+            (v.hora_salida ? 'Salida: ' + fechaHora(v.hora_salida) : (ef === 'ingresada' ? 'Sigue dentro' : 'Salida no registrada'));
+        } else {
+          tiempos = 'Autorizada el ' + fechaHora(v.creado_en);
+        }
+        lista.appendChild(el('div', { class: 'visita ' + ef }, [
+          el('div', { class: 'visita-cab' }, [
+            el('p', { class: 'visita-nombre', text: v.nombre_visitante }),
+            el('span', { class: 'insignia ' + ef, text: NOMBRE_ESTADO[ef] || ef })
+          ]),
+          el('p', { class: 'visita-datos', text: (v.casas ? 'Casa ' + v.casas.numero : '') + ' · ' + (v.recurrente_id ? 'Recurrente' : 'Visita') }),
+          el('p', { class: 'visita-datos', text: tiempos }),
+          el('p', { class: 'visita-datos', text: 'Autorizó: ' + quien(v.creado_por) + (v.registrado_por ? ' · Registró: ' + quien(v.registrado_por) : '') })
+        ]));
+      });
+    }
+
+    async function cargar() {
+      if (!fechasValidas()) return;
+      estado.className = 'estado'; estado.textContent = 'Cargando…';
+      var r = await filtrar(sb.from('visitas').select(CAMPOS_H, { count: 'exact' }))
+        .order('creado_en', { ascending: false }).order('id').range(0, 99);
+      if (r.error) { estado.className = 'estado error'; estado.textContent = 'No se pudo cargar el historial.'; return; }
+      estado.textContent = '';
+      pintar(r.data || [], r.count == null ? (r.data || []).length : r.count);
+    }
+
+    function celda(t) {
+      t = String(t == null ? '' : t);
+      if (/^[=+\-@\t\r]/.test(t)) t = "'" + t;
+      return '"' + t.replace(/"/g, '""') + '"';
+    }
+
+    async function descargar() {
+      if (!fechasValidas()) return;
+      bCsv.disabled = true;
+      estado.className = 'estado'; estado.textContent = 'Preparando archivo…';
+      var todos = [], desde = 0, paso = 1000, falla = false;
+      while (desde < 20000) {
+        var r = await filtrar(sb.from('visitas').select(CAMPOS_H))
+          .order('creado_en', { ascending: false }).order('id').range(desde, desde + paso - 1);
+        if (r.error) { falla = true; break; }
+        todos = todos.concat(r.data || []);
+        if (!r.data || r.data.length < paso) break;
+        desde += paso;
+      }
+      bCsv.disabled = false;
+      if (falla) { estado.className = 'estado error'; estado.textContent = 'No se pudo preparar el archivo. Intente de nuevo.'; return; }
+      var filas = [['Fecha de registro', 'Visitante', 'Casa', 'Tipo', 'Estado', 'Entrada', 'Salida', 'Autorizó', 'Registró la entrada'].map(celda).join(',')];
+      todos.forEach(function (v) {
+        var ef = estadoEfectivo(v);
+        filas.push([
+          fechaHora(v.creado_en), v.nombre_visitante, v.casas ? v.casas.numero : '', v.recurrente_id ? 'Recurrente' : 'Visita',
+          NOMBRE_ESTADO[ef] || ef, v.hora_ingreso ? fechaHora(v.hora_ingreso) : '', v.hora_salida ? fechaHora(v.hora_salida) : '',
+          quien(v.creado_por) === '—' ? '' : quien(v.creado_por), v.registrado_por ? (quien(v.registrado_por) === '—' ? '' : quien(v.registrado_por)) : ''
+        ].map(celda).join(','));
+      });
+      var blob = new Blob(['﻿' + filas.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      var base = String(ctx.nombre || 'condominio').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      a.href = url; a.download = 'historial-' + (base || 'condominio') + '-' + fDesde.value + '-a-' + fHasta.value + '.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      estado.className = 'estado ok';
+      estado.textContent = todos.length + ' registros descargados.';
+    }
+
+    form.addEventListener('submit', function (e) { e.preventDefault(); cargar(); });
+    bCsv.addEventListener('click', descargar);
+
+    var rc = await sb.from('casas').select('id, numero').eq('condominio_id', ctx.condominioId);
+    if (!rc.error && rc.data) {
+      rc.data.slice().sort(comparaCasas).forEach(function (c) { fCasa.appendChild(el('option', { value: c.id, text: c.numero })); });
+    }
+    var rp = await sb.from('perfiles').select('id, nombre').eq('condominio_id', ctx.condominioId);
+    if (!rp.error && rp.data) rp.data.forEach(function (x) { nombres[x.id] = x.nombre; });
+    var rd = await sb.from('visitas').select('id', { count: 'exact', head: true })
+      .eq('condominio_id', ctx.condominioId).eq('estado', 'ingresada');
+    dentroAhora.textContent = rd.error ? '' : 'Dentro ahora: ' + (rd.count || 0);
+    cargar();
   }
 
   async function panelCasas(raiz, ctx) {
@@ -1684,23 +1833,45 @@
 
   /* ---------- instalar como app ---------- */
   var eventoInstalar = null;
-  function botonesInstalar(visible) {
+  var yaInstalada = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  var esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var $cajaInstalar = document.getElementById('caja-instalar');
+  var $pasosInstalar = document.getElementById('instalar-pasos');
+  var $btnInstalarLogin = document.getElementById('btn-instalar-login');
+  var TEXTO_INICIAL = $pasosInstalar.textContent;
+  function pasosInstalar() {
+    return esIOS
+      ? 'En Safari toque el botón Compartir (cuadro con flecha hacia arriba) y elija “Agregar a inicio”.'
+      : 'Abra el menú del navegador (⋮ o ⋯) y elija “Instalar app” o “Agregar a pantalla de inicio”.';
+  }
+  function botonesBarra(visible) {
     Array.prototype.forEach.call(document.querySelectorAll('.btn-instalar'), function (b) { b.hidden = !visible; });
   }
+  async function instalarAhora() {
+    if (!eventoInstalar) return false;
+    eventoInstalar.prompt();
+    try { await eventoInstalar.userChoice; } catch (e) { /* se ignora */ }
+    eventoInstalar = null;
+    botonesBarra(false);
+    return true;
+  }
+  if (!yaInstalada) $cajaInstalar.hidden = false;
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     eventoInstalar = e;
-    botonesInstalar(true);
+    botonesBarra(true);
   });
-  window.addEventListener('appinstalled', function () { eventoInstalar = null; botonesInstalar(false); });
+  window.addEventListener('appinstalled', function () {
+    eventoInstalar = null;
+    botonesBarra(false);
+    $cajaInstalar.hidden = true;
+  });
+  $btnInstalarLogin.addEventListener('click', async function () {
+    if (await instalarAhora()) return;
+    $pasosInstalar.textContent = $pasosInstalar.textContent === TEXTO_INICIAL ? pasosInstalar() : TEXTO_INICIAL;
+  });
   Array.prototype.forEach.call(document.querySelectorAll('.btn-instalar'), function (b) {
-    b.addEventListener('click', async function () {
-      if (!eventoInstalar) return;
-      eventoInstalar.prompt();
-      try { await eventoInstalar.userChoice; } catch (e) { /* se ignora */ }
-      eventoInstalar = null;
-      botonesInstalar(false);
-    });
+    b.addEventListener('click', instalarAhora);
   });
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
