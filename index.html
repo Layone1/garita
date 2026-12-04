@@ -3,27 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1d5c4e">
+<meta name="theme-color" content="#0f4aa8">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Garita">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Garita · Cañada de San José</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ConduGuar">
+<title>ConduGuar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --fondo: #eef2f1;
+    --fondo: #eef2f8;
     --superficie: #ffffff;
-    --tinta: #12201c;
-    --tinta-suave: #4c5f59;
-    --linea: #d3dcd9;
-    --primario: #1d5c4e;
-    --primario-oscuro: #14443a;
+    --tinta: #0f1b2d;
+    --tinta-suave: #4a5a72;
+    --linea: #d3dbe8;
+    --primario: #0f4aa8;
+    --primario-oscuro: #0b3578;
     --error: #a12a2a;
     --error-fondo: #fbeaea;
     --ok: #1d6b3a;
@@ -33,13 +32,13 @@
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --fondo: #0f1815;
-      --superficie: #182420;
-      --tinta: #e8f0ed;
-      --tinta-suave: #9fb2ab;
-      --linea: #2c3d37;
-      --primario: #3fa58f;
-      --primario-oscuro: #55bda6;
+      --fondo: #0c1422;
+      --superficie: #152033;
+      --tinta: #e8eef8;
+      --tinta-suave: #9fb0c8;
+      --linea: #27364d;
+      --primario: #6ea8ff;
+      --primario-oscuro: #8fbcff;
       --error: #ff9b9b;
       --error-fondo: #3a1f1f;
       --ok: #8fdca9;
@@ -74,7 +73,7 @@
     padding: 20px;
   }
   label { display: block; font-weight: 600; font-size: 14px; margin: 0 0 6px; }
-  input[type=text], input[type=email], input[type=password], input[type=search], input[type=date], select, textarea {
+  input[type=text], input[type=email], input[type=password], input[type=search], input[type=date], input[type=time], select, textarea {
     width: 100%;
     font: inherit;
     color: var(--tinta);
@@ -85,16 +84,10 @@
     min-height: 44px;
   }
   textarea { resize: vertical; min-height: 96px; }
-  input[type=file] { width: 100%; font: inherit; color: var(--tinta); }
   .pestanas { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 4px; }
   .pestanas button { background: var(--superficie); color: var(--tinta); border-color: var(--linea); }
   .pestanas button.activa { background: var(--primario); color: #fff; border-color: var(--primario); }
-  @media (prefers-color-scheme: dark) { .pestanas button.activa { color: #0b1411; } }
-  .reporte-texto { margin: 10px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .reporte-nota { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--ok-fondo); color: var(--ok); font-size: 14px; }
-  .reporte-admin { display: grid; gap: 10px; margin-top: 12px; }
-  .check-linea { display: flex; align-items: flex-start; gap: 10px; font-weight: 500; }
-  .check-linea input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+  @media (prefers-color-scheme: dark) { .pestanas button.activa { color: #08111f; } }
   .ayuda { font-size: 14px; color: var(--tinta-suave); margin: 4px 0 16px; }
   .campo { margin-bottom: 16px; }
   button {
@@ -108,7 +101,7 @@
   }
   .btn-primario { background: var(--primario); color: #fff; width: 100%; }
   .btn-primario:hover { background: var(--primario-oscuro); }
-  @media (prefers-color-scheme: dark) { .btn-primario { color: #0b1411; } }
+  @media (prefers-color-scheme: dark) { .btn-primario { color: #08111f; } }
   .btn-sec { background: transparent; color: var(--tinta); border-color: var(--linea); }
   .btn-sec:hover { border-color: var(--primario); }
   .btn-peligro { background: transparent; color: var(--error); border-color: var(--error); }
@@ -123,8 +116,13 @@
     background: var(--superficie); border-bottom: 1px solid var(--linea);
     padding: 12px 16px;
   }
-  .barra-titulo { font-weight: 700; }
-  .barra-botones { display: flex; gap: 8px; align-items: center; }
+  .barra-titulo { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .barra-marca { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .barra-botones { display: flex; align-items: center; gap: 8px; flex: none; }
+  .logo-login { display: block; width: 96px; height: 96px; margin: 0 0 12px; }
+  .logo-barra { width: 36px; height: 36px; flex: none; }
+  .logo-completo { display: block; width: 100%; max-width: 380px; height: auto; margin: 4px auto 20px; background: #ffffff; border-radius: 18px; border: 1px solid var(--linea); }
+  @media (max-width: 480px) { .barra-botones .btn-instalar { display: none !important; } }
   .principal { max-width: 860px; margin: 0 auto; padding: 20px 16px 48px; }
   h1 { font-size: 24px; margin: 0 0 4px; letter-spacing: -0.01em; }
   h2 { font-size: 18px; margin: 28px 0 12px; }
@@ -138,11 +136,7 @@
   .insignia.autorizada { border-color: var(--primario); color: var(--primario); }
   .insignia.ingresada { background: var(--ok-fondo); color: var(--ok); border-color: transparent; }
   .insignia.cancelada { background: var(--error-fondo); color: var(--error); border-color: transparent; }
-  .insignia.nuevo { border-color: var(--primario); color: var(--primario); }
-  .insignia.en_revision { background: var(--aviso-fondo); color: var(--aviso); border-color: transparent; }
-  .insignia.atendido { background: var(--ok-fondo); color: var(--ok); border-color: transparent; }
-  .insignia.descartado { background: var(--linea); color: var(--tinta-suave); border-color: transparent; }
-  .insignia.salio { background: var(--linea); color: var(--tinta-suave); border-color: transparent; }
+  .insignia.finalizada, .insignia.vencida { background: var(--linea); color: var(--tinta-suave); border-color: transparent; }
   .proximo { color: var(--tinta-suave); margin: 0 0 12px; }
 
   .buscador { margin: 12px 0 16px; }
@@ -152,29 +146,25 @@
     display: grid; gap: 12px; grid-template-columns: 1fr;
   }
   @media (min-width: 640px) {
-    .usuario { grid-template-columns: 1.4fr 1fr 1fr 1fr; align-items: end; }
+    .usuario { grid-template-columns: 1.4fr 1fr 1fr; align-items: end; }
     .usuario .fila-pie { grid-column: 1 / -1; }
   }
   .fila-pie { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .fila-pie label { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-weight: 500; }
-  .fila-pie input[type=checkbox] { width: 20px; height: 20px; }
   .estado { font-size: 14px; color: var(--tinta-suave); }
   .estado.ok { color: var(--ok); }
   .estado.error { color: var(--error); }
   .vacio { color: var(--tinta-suave); padding: 16px 0; }
 
-  /* Visitas */
   .visita {
     background: var(--superficie); border: 1px solid var(--linea); border-radius: 14px;
     padding: 14px; margin-bottom: 12px;
   }
-  .visita.cancelada { opacity: .65; }
+  .visita.cancelada, .visita.vencida, .visita.pausada { opacity: .65; }
   .visita-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
   .visita-nombre { font-weight: 700; font-size: 17px; margin: 0; }
   .visita-datos { color: var(--tinta-suave); font-size: 14px; margin: 4px 0 0; }
-  .visita-acciones { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .visita-acciones { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
   .visita-acciones button { min-height: 40px; }
-  .visita img { display: block; max-width: 100%; max-height: 360px; border-radius: 10px; margin-top: 12px; }
   .grid-form { display: grid; gap: 0 16px; grid-template-columns: 1fr; }
   @media (min-width: 640px) { .grid-form { grid-template-columns: 1fr 1fr; } }
   .barra-guardia { display: flex; gap: 8px; align-items: end; margin: 12px 0 16px; }
@@ -187,18 +177,6 @@
     text-decoration: none; font-weight: 600;
   }
   .enlace-boton:hover { border-color: var(--primario); }
-  .qr-img { display: block; width: 240px; max-width: 100%; height: auto; image-rendering: pixelated; background: #fff; border-radius: 10px; border: 1px solid var(--linea); margin-top: 12px; }
-  .veredicto { font-size: 17px; font-weight: 700; padding: 14px 16px; margin: 0 0 12px; }
-  .escaner {
-    position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, .92);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 16px; padding: 16px; padding-top: calc(16px + env(safe-area-inset-top, 0px));
-  }
-  .escaner video { width: 100%; max-width: 480px; max-height: 65vh; border-radius: 14px; background: #000; object-fit: cover; }
-  .escaner p { color: #fff; text-align: center; margin: 0; }
-  .escaner button { background: #fff; color: #12201c; border-color: #fff; }
-  details.tarjeta { margin: 16px 0; }
-  details.tarjeta summary { font-weight: 700; cursor: pointer; min-height: 24px; }
   .alertas-caja { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 12px; }
   .alertas-caja .proximo { margin: 0; flex: 1; min-width: 200px; }
   .alerta {
@@ -206,16 +184,45 @@
     background: var(--primario); color: #fff; border-radius: 12px; padding: 14px 16px;
     margin: 0 0 16px; font-weight: 600;
   }
-  @media (prefers-color-scheme: dark) { .alerta { color: #0b1411; } }
+  @media (prefers-color-scheme: dark) { .alerta { color: #08111f; } }
   .alerta button { background: #fff; color: #12201c; border-color: #fff; min-height: 40px; }
+
+  .qr-caja {
+    display: grid; justify-items: center; gap: 8px; margin-top: 12px; padding: 14px;
+    background: #fff; border: 1px solid var(--linea); border-radius: 12px; color: #12201c;
+  }
+  .qr-caja img { width: 240px; height: 240px; image-rendering: pixelated; display: block; }
+  .qr-caja p { margin: 0; font-size: 14px; text-align: center; }
+  .dias { display: flex; flex-wrap: wrap; gap: 8px; }
+  .dias label {
+    display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: 500;
+    padding: 6px 12px; border: 1px solid var(--linea); border-radius: 999px; background: var(--superficie);
+  }
+  .dias input { width: 18px; height: 18px; margin: 0; }
+  .visor { margin-top: 12px; border-radius: 12px; overflow: hidden; background: #000; }
+  .visor video { display: block; width: 100%; max-height: 60vh; object-fit: cover; }
+  .resultado { margin-top: 12px; padding: 14px; border-radius: 12px; font-weight: 600; }
+  .resultado.ok { background: var(--ok-fondo); color: var(--ok); }
+  .resultado.error { background: var(--error-fondo); color: var(--error); }
+  .decision { margin-top: 12px; padding: 22px 16px; border-radius: 14px; text-align: center; }
+  .decision.ok { background: var(--ok-fondo); color: var(--ok); border: 3px solid var(--ok); }
+  .decision.no { background: var(--error-fondo); color: var(--error); border: 3px solid var(--error); }
+  .decision-titulo { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: .02em; }
+  .decision-nombre { margin: 10px 0 0; font-size: 26px; font-weight: 700; color: var(--tinta); }
+  .decision-linea { margin: 6px 0 0; font-size: 18px; color: var(--tinta); }
+  .decision-botones { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+  .decision-botones button { min-height: 54px; font-size: 18px; padding: 0 26px; }
+  .decision.dentro { background: var(--aviso-fondo); color: var(--aviso); border: 3px solid var(--aviso); }
+  .escaner-botones { display: flex; gap: 8px; flex-wrap: wrap; }
 </style>
 </head>
 <body>
 
 <main class="login" id="vista-login" hidden>
   <div class="login-caja">
-    <h1 class="marca">Garita</h1>
-    <p class="sub">Condominio Cañada de San José</p>
+    <img class="logo-login" src="logo-app.png" alt="ConduGuar" width="96" height="96">
+    <h1 class="marca">ConduGuar</h1>
+    <p class="sub">Control de ingreso para su condominio</p>
     <form class="tarjeta" id="form-login" novalidate>
       <p class="mensaje error" id="login-error" role="alert" hidden></p>
       <div class="campo">
@@ -239,10 +246,6 @@
         <input id="reg-correo" type="email" autocomplete="email" inputmode="email">
       </div>
       <div class="campo">
-        <label for="reg-tel">Teléfono (solo lo ve la garita)</label>
-        <input id="reg-tel" type="text" autocomplete="tel" inputmode="tel">
-      </div>
-      <div class="campo">
         <label for="reg-clave">Contraseña (mínimo 8 caracteres)</label>
         <input id="reg-clave" type="password" autocomplete="new-password">
       </div>
@@ -253,16 +256,19 @@
       <button class="btn-primario" id="btn-registrar" type="submit">Crear cuenta</button>
     </form>
     <button class="btn-sec" id="btn-modo" type="button" style="width:100%; margin-top:14px">Crear cuenta nueva</button>
-    <button class="btn-primario" id="btn-instalar-login" type="button" hidden style="margin-top:16px">Instalar app en este celular</button>
-    <p class="ayuda" style="margin-top:16px">Para instalarla en el celular: en el menú del navegador elija “Agregar a pantalla de inicio”. En iPhone: botón Compartir → “Agregar a inicio”.</p>
+    <button class="btn-sec btn-instalar" type="button" hidden style="width:100%; margin-top:10px">Instalar ConduGuar en este dispositivo</button>
+    <p class="ayuda" style="margin-top:16px">Para tenerla como app en el celular: en el menú del navegador elija “Agregar a pantalla de inicio”. En iPhone: botón Compartir → “Agregar a inicio”.</p>
   </div>
 </main>
 
 <div id="vista-app" hidden>
   <header class="barra">
-    <span class="barra-titulo">Garita · Cañada de San José</span>
+    <div class="barra-marca">
+      <img class="logo-barra" src="logo-app.png" alt="" width="36" height="36">
+      <span class="barra-titulo" id="titulo-barra">ConduGuar</span>
+    </div>
     <div class="barra-botones">
-      <button class="btn-sec" id="btn-instalar" type="button" hidden>Instalar app</button>
+      <button class="btn-sec btn-instalar" type="button" hidden>Instalar app</button>
       <button class="btn-sec" id="btn-salir" type="button">Cerrar sesión</button>
     </div>
   </header>
@@ -270,42 +276,41 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.109.0/dist/umd/supabase.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="config.js"></script>
 <script>
 (function () {
   'use strict';
 
-  var SUPABASE_URL = 'https://tpdumzcnhfprjmbpsapi.supabase.co';
-  var SUPABASE_KEY = 'sb_publishable_wV_9fR5x_C6NGgePo_jDoA_MR4ltv70';
-  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  /* ===== CONFIGURACIÓN: pegue aquí los datos de SU proyecto ConduGuar en Supabase ===== */
+  var CFG = window.CONDUGUAR_CONFIG || {};
+  var SUPABASE_URL = CFG.url || 'PEGA_AQUI_LA_PROJECT_URL';
+  var SUPABASE_KEY = CFG.key || 'PEGA_AQUI_LA_PUBLISHABLE_KEY';
+  /* ======================================================================================= */
 
-  var BUCKET = 'visitas-fotos';
-  var NOMBRE_ROL = { residente: 'Residente', guardia: 'Guardia', admin: 'Administrador' };
-  var NOMBRE_TIPO = { carro: 'Carro', moto: 'Moto', peatonal: 'Peatonal' };
-  var NOMBRE_ESTADO = { autorizada: 'Autorizada', ingresada: 'Dentro', salio: 'Salió', cancelada: 'Cancelada' };
-  var NOMBRE_CATEGORIA = {
-    mascotas: 'Mascotas sueltas',
-    estacionamiento: 'Carro mal estacionado',
-    ruido: 'Escándalo o ruido',
-    basura: 'Basura o desechos',
-    areas_comunes: 'Daño en áreas comunes',
-    convivencia: 'Mal comportamiento de un vecino',
-    otro: 'Otro'
-  };
-  var NOMBRE_ESTADO_REPORTE = { nuevo: 'Nuevo', en_revision: 'En revisión', atendido: 'Atendido', descartado: 'Descartado' };
-  var BUCKET_REPORTES = 'reportes-fotos';
-  var CAMPOS_REPORTE = 'id, categoria, descripcion, foto_path, anonimo, reportante_nombre, estado, nota_admin, creado_en, atendido_en, casa_rep:casas!casa_reportada_id(codigo), casa_env:casas!reportante_casa_id(codigo)';
-  var ORDEN_MANZANAS = ['H','I','J','K','L','M','N','Ñ','O','P','Q','R','S'];
+  var configurado = /^https:\/\/[a-z0-9]+\.supabase\.co\/?$/i.test(SUPABASE_URL) &&
+    SUPABASE_KEY.length > 20 && SUPABASE_KEY.indexOf('PEGA_AQUI') === -1;
+  var sb = configurado ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
+  var NOMBRE_ROL = { vecino: 'Vecino', guardia: 'Guardia', admin: 'Administrador', superadmin: 'Superadministrador' };
+  var NOMBRE_ESTADO = { autorizada: 'Autorizada', ingresada: 'Dentro', finalizada: 'Salió', cancelada: 'Cancelada', vencida: 'Vencida' };
+  var DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+  var CAMPOS_VISITA = 'id, nombre_visitante, estado, qr_token, valida_hasta, hora_ingreso, hora_salida, recurrente_id, creado_en, casas(numero)';
+  var CAMPOS_REC = 'id, nombre_visitante, motivo, dias_semana, hora_desde, hora_hasta, fecha_desde, fecha_hasta, activa, qr_token, casas(numero)';
+  var URL_QR = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
+  var URL_JSQR = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+  var ALFABETO = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
   var $login = document.getElementById('vista-login');
   var $app = document.getElementById('vista-app');
   var $contenido = document.getElementById('contenido');
+  var $titulo = document.getElementById('titulo-barra');
   var $form = document.getElementById('form-login');
   var $err = document.getElementById('login-error');
   var $btnEntrar = document.getElementById('btn-entrar');
   var temporizador = null;
+  var miCondominio = '';
   var TITULO_PAGINA = document.title;
+  var mensajeInicial = null;
 
   /* ---------- utilidades ---------- */
   function el(tag, props, hijos) {
@@ -321,12 +326,33 @@
     return n;
   }
 
+  var scriptsCargados = {};
+  function cargarScript(url) {
+    if (scriptsCargados[url]) return scriptsCargados[url];
+    scriptsCargados[url] = new Promise(function (ok, fallo) {
+      var s = document.createElement('script');
+      s.src = url;
+      s.onload = function () { ok(); };
+      s.onerror = function () { delete scriptsCargados[url]; fallo(new Error('No se pudo cargar un componente. Revise su conexión.')); };
+      document.head.appendChild(s);
+    });
+    return scriptsCargados[url];
+  }
+
   var audioCtx = null, canal = null, bloqueoPantalla = null, alertasActivas = false;
+  var camara = { stream: null, activa: false, temporizador: null };
+
+  function detenerCamara() {
+    camara.activa = false;
+    if (camara.temporizador) { clearTimeout(camara.temporizador); camara.temporizador = null; }
+    if (camara.stream) { camara.stream.getTracks().forEach(function (t) { t.stop(); }); camara.stream = null; }
+  }
 
   function detenerTemporizador() {
     if (temporizador) { clearInterval(temporizador); temporizador = null; }
     if (canal) { try { sb.removeChannel(canal); } catch (e) {} canal = null; }
     if (bloqueoPantalla) { try { bloqueoPantalla.release(); } catch (e) {} bloqueoPantalla = null; }
+    detenerCamara();
     alertasActivas = false;
     document.title = TITULO_PAGINA;
   }
@@ -338,7 +364,6 @@
     if (mensaje) { $err.textContent = mensaje; $err.hidden = false; }
     else { $err.hidden = true; }
   }
-
   function mostrarApp() { $login.hidden = true; $app.hidden = false; }
 
   function hoyISO() {
@@ -354,196 +379,160 @@
     var d = new Date(ts);
     return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   }
-
   function fechaHora(ts) {
     var d = new Date(ts);
     return String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear() + ' ' + horaLinda(ts);
   }
-
-  function clavePorCodigo(codigo) {
-    var m = codigo.split('/')[0];
-    var n = parseInt(codigo.split('/')[1], 10) || 0;
-    var i = m === 'AH' ? 0 : ORDEN_MANZANAS.indexOf(m);
-    return [i < 0 ? 99 : i, n];
+  function comparaCasas(a, b) { return String(a.numero).localeCompare(String(b.numero), 'es', { numeric: true }); }
+  function genCodigo() {
+    var b = new Uint8Array(10);
+    crypto.getRandomValues(b);
+    var s = '';
+    for (var i = 0; i < b.length; i++) s += ALFABETO.charAt(b[i] % 32);
+    return s.slice(0, 5) + '-' + s.slice(5);
   }
-  function compararCasas(a, b) {
-    var x = clavePorCodigo(a.codigo), y = clavePorCodigo(b.codigo);
-    return x[0] - y[0] || x[1] - y[1];
+  function nombreCompleto(n) {
+    var partes = String(n || '').trim().split(/\s+/).filter(function (x) { return x.length >= 2; });
+    return partes.length >= 2;
+  }
+  function mensajeRpc(err) {
+    var m = err && err.message ? String(err.message) : '';
+    return m || 'No se pudo completar la operación.';
+  }
+  function tituloBarra(nombreCondo) {
+    $titulo.textContent = 'ConduGuar' + (nombreCondo ? ' · ' + nombreCondo : '');
   }
 
-  function comprimirImagen(archivo, maxLado, calidad) {
-    return new Promise(function (resolve, reject) {
-      var url = URL.createObjectURL(archivo);
-      var img = new Image();
-      img.onload = function () {
-        var w = img.naturalWidth, h = img.naturalHeight;
-        var esc = Math.min(1, maxLado / Math.max(w, h));
-        var c = document.createElement('canvas');
-        c.width = Math.round(w * esc);
-        c.height = Math.round(h * esc);
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        URL.revokeObjectURL(url);
-        c.toBlob(function (b) {
-          if (b) resolve(b); else reject(new Error('No se pudo procesar la foto.'));
-        }, 'image/jpeg', calidad);
-      };
-      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('No se pudo leer la foto. Use una imagen JPG o PNG.')); };
-      img.src = url;
+  function pestanas(paneles, destino) {
+    var barra = el('div', { class: 'pestanas', role: 'tablist' });
+    var botones = [];
+    function mostrar(i) {
+      paneles.forEach(function (p, j) {
+        p.nodo.hidden = j !== i;
+        botones[j].className = j === i ? 'activa' : '';
+        botones[j].setAttribute('aria-selected', j === i ? 'true' : 'false');
+      });
+    }
+    paneles.forEach(function (p, i) {
+      var b = el('button', { type: 'button', role: 'tab', text: p.titulo });
+      b.addEventListener('click', function () { mostrar(i); });
+      botones.push(b);
+      barra.appendChild(b);
     });
+    destino.appendChild(barra);
+    paneles.forEach(function (p) { destino.appendChild(p.nodo); });
+    if (paneles.length) mostrar(0);
   }
 
-  /* ---------- códigos QR ---------- */
-  var visitaDesdeEnlace = new URLSearchParams(window.location.search).get('v');
-  if (visitaDesdeEnlace) { try { window.history.replaceState(null, '', window.location.pathname); } catch (e) {} }
-
-  var PATRON_ID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
-  function extraerId(texto) {
-    var m = String(texto || '').match(PATRON_ID);
-    return m ? m[0].toLowerCase() : null;
+  function ajustarTexto(x, texto, peso, tam, max) {
+    while (tam > 16) {
+      x.font = peso + ' ' + tam + 'px sans-serif';
+      if (x.measureText(texto).width <= max) return;
+      tam -= 2;
+    }
+    x.font = peso + ' 16px sans-serif';
   }
-  function textoQR(id) { return window.location.origin + window.location.pathname + '?v=' + id; }
-  function dataUrlQR(texto) {
-    var qr = qrcode(0, 'M');
-    qr.addData(texto);
+
+  async function crearImagenPase(d) {
+    await cargarScript(URL_QR);
+    var qr = window.qrcode(0, 'M');
+    qr.addData(d.qr);
     qr.make();
-    return qr.createDataURL(8, 4);
-  }
-
-  function crearImagenQR(v) {
-    return new Promise(function (resolve, reject) {
-      var img = new Image();
-      img.onload = function () {
-        var W = 640, H = 820;
-        var c = document.createElement('canvas');
-        c.width = W; c.height = H;
-        var g = c.getContext('2d');
-        g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
-        g.fillStyle = '#1d5c4e'; g.fillRect(0, 0, W, 96);
-        g.textAlign = 'center';
-        g.fillStyle = '#ffffff';
-        g.font = '700 30px Figtree, system-ui, sans-serif';
-        g.fillText('Garita · Cañada de San José', W / 2, 60);
-        g.imageSmoothingEnabled = false;
-        g.drawImage(img, 70, 130, 500, 500);
-        g.imageSmoothingEnabled = true;
-        var nombre = v.nombre_visita;
-        g.fillStyle = '#12201c';
-        g.font = '700 34px Figtree, system-ui, sans-serif';
-        while (g.measureText(nombre).width > 560 && nombre.length > 4) nombre = nombre.slice(0, -2);
-        if (nombre !== v.nombre_visita) nombre += '…';
-        g.fillText(nombre, W / 2, 690);
-        g.fillStyle = '#4c5f59';
-        g.font = '500 26px Figtree, system-ui, sans-serif';
-        g.fillText('Casa ' + (v.casas ? v.casas.codigo : '') + ' · ' + fechaLinda(v.fecha_visita), W / 2, 735);
-        g.fillText('Muestre este código en la garita', W / 2, 780);
-        c.toBlob(function (b) { if (b) resolve(b); else reject(new Error('No se pudo crear la imagen.')); }, 'image/png');
-      };
-      img.onerror = function () { reject(new Error('No se pudo crear la imagen.')); };
-      img.src = dataUrlQR(textoQR(v.id));
-    });
-  }
-
-  async function compartirQR(v, estado, boton) {
-    if (typeof qrcode === 'undefined') { estado.className = 'estado error'; estado.textContent = 'No se pudo generar el QR. Revise su conexión.'; return; }
-    boton.disabled = true;
-    estado.className = 'estado';
-    estado.textContent = 'Preparando…';
+    var n = qr.getModuleCount();
+    var W = 720;
+    var tam = 520;
+    var celda = Math.floor(tam / (n + 8));
+    var total = celda * (n + 8);
+    var yTexto = 310 + d.lineas.length * 42;
+    var H = yTexto + 10 + total + 90;
+    var c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var x = c.getContext('2d');
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#0f4aa8'; x.fillRect(0, 0, W, 130);
     try {
-      var blob = await crearImagenQR(v);
-      var nombreArchivo = 'visita-' + v.nombre_visita.replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '.png';
-      var archivo = new File([blob], nombreArchivo, { type: 'image/png' });
-      var casa = v.casas ? v.casas.codigo : '';
-      var texto = 'Autorización de visita para ' + v.nombre_visita + ' en la casa ' + casa + ' (' + fechaLinda(v.fecha_visita) + '). Muestre este código QR en la garita.';
+      var logo = await new Promise(function (ok, fallo) {
+        var im = new Image();
+        im.onload = function () { ok(im); };
+        im.onerror = fallo;
+        im.src = 'logo-app.png';
+      });
+      x.drawImage(logo, 34, 21, 88, 88);
+    } catch (e) { /* sin logo */ }
+    x.textAlign = 'center';
+    x.fillStyle = '#ffffff';
+    ajustarTexto(x, 'ConduGuar', '700', 48, W - 80); x.fillText('ConduGuar', W / 2, 62);
+    if (d.condominio) { ajustarTexto(x, d.condominio, '500', 28, W - 80); x.fillText(d.condominio, W / 2, 104); }
+    x.fillStyle = '#0f1b2d';
+    ajustarTexto(x, d.titulo, '700', 34, W - 80); x.fillText(d.titulo, W / 2, 200);
+    ajustarTexto(x, d.nombre, '700', 46, W - 80); x.fillText(d.nombre, W / 2, 262);
+    var y = 310;
+    d.lineas.forEach(function (l) { ajustarTexto(x, l, '500', 30, W - 80); x.fillText(l, W / 2, y); y += 42; });
+    var ox = Math.floor((W - total) / 2), oy = y + 10;
+    x.fillStyle = '#000000';
+    for (var r = 0; r < n; r++) {
+      for (var col = 0; col < n; col++) {
+        if (qr.isDark(r, col)) x.fillRect(ox + (col + 4) * celda, oy + (r + 4) * celda, celda, celda);
+      }
+    }
+    x.fillStyle = '#4a5a72';
+    ajustarTexto(x, 'Presente este código al guardia', '500', 28, W - 80);
+    x.fillText('Presente este código al guardia', W / 2, oy + total + 52);
+    return new Promise(function (ok) { c.toBlob(ok, 'image/png'); });
+  }
+
+  async function compartirPase(d, texto, estado) {
+    estado.className = 'estado';
+    estado.textContent = 'Preparando imagen…';
+    try {
+      var blob = await crearImagenPase(d);
+      var archivo = new File([blob], 'pase-conduguar.png', { type: 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
         await navigator.share({ files: [archivo], text: texto });
         estado.textContent = '';
-      } else {
-        var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
-        a.href = url; a.download = nombreArchivo;
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-        estado.className = 'estado ok';
-        estado.textContent = 'Imagen descargada. Envíela a su visita.';
+        return;
       }
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = 'pase-conduguar.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank', 'noopener');
+      estado.className = 'estado ok';
+      estado.textContent = 'Se descargó la imagen. Adjúntela en el chat de WhatsApp.';
     } catch (e) {
-      if (e && e.name === 'AbortError') { estado.textContent = ''; }
-      else { estado.className = 'estado error'; estado.textContent = 'No se pudo compartir el QR.'; }
+      if (e && e.name === 'AbortError') { estado.textContent = ''; return; }
+      estado.className = 'estado error';
+      estado.textContent = 'No se pudo preparar el pase. Intente de nuevo.';
+    }
+  }
+
+  async function mostrarQr(zona, boton, texto, ayuda) {
+    if (!boton.dataset.txt) boton.dataset.txt = boton.textContent;
+    if (zona.firstChild) { zona.textContent = ''; boton.textContent = boton.dataset.txt; return; }
+    boton.disabled = true;
+    try {
+      await cargarScript(URL_QR);
+      var qr = window.qrcode(0, 'M');
+      qr.addData(texto);
+      qr.make();
+      zona.appendChild(el('div', { class: 'qr-caja' }, [
+        el('img', { src: qr.createDataURL(6, 4), alt: 'Código QR' }),
+        el('p', { text: ayuda })
+      ]));
+      boton.textContent = 'Ocultar QR';
+    } catch (e) {
+      zona.appendChild(el('p', { class: 'estado error', text: (e && e.message) || 'No se pudo generar el QR.' }));
     }
     boton.disabled = false;
   }
 
-  function abrirEscaner(alLeer) {
-    var video = el('video', { playsinline: 'true', autoplay: 'true' });
-    video.muted = true;
-    var info = el('p', { text: 'Apunte la cámara al código QR de la visita.' });
-    var cancelar = el('button', { type: 'button', text: 'Cancelar' });
-    var capa = el('div', { class: 'escaner', role: 'dialog', 'aria-label': 'Escáner de código QR' }, [video, info, cancelar]);
-    document.body.appendChild(capa);
-
-    var flujo = null, activo = true, ultimo = 0;
-    var lienzo = document.createElement('canvas');
-    var ctx = lienzo.getContext('2d', { willReadFrequently: true });
-
-    function cerrar() {
-      activo = false;
-      if (flujo) flujo.getTracks().forEach(function (t) { t.stop(); });
-      capa.remove();
-    }
-    cancelar.addEventListener('click', cerrar);
-
-    function leer(t) {
-      if (!activo) return;
-      if (t - ultimo > 150 && video.readyState >= 2 && video.videoWidth) {
-        ultimo = t;
-        var esc = Math.min(1, 640 / Math.max(video.videoWidth, video.videoHeight));
-        lienzo.width = Math.round(video.videoWidth * esc);
-        lienzo.height = Math.round(video.videoHeight * esc);
-        ctx.drawImage(video, 0, 0, lienzo.width, lienzo.height);
-        var datos = ctx.getImageData(0, 0, lienzo.width, lienzo.height);
-        var r = window.jsQR ? window.jsQR(datos.data, datos.width, datos.height, { inversionAttempts: 'dontInvert' }) : null;
-        if (r && r.data) { cerrar(); alLeer(r.data); return; }
-      }
-      window.requestAnimationFrame(leer);
-    }
-
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      info.textContent = 'Este navegador no permite usar la cámara.';
-      return;
-    }
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
-      .then(function (f) {
-        if (!activo) { f.getTracks().forEach(function (t) { t.stop(); }); return; }
-        flujo = f;
-        video.srcObject = f;
-        return video.play();
-      })
-      .then(function () { window.requestAnimationFrame(leer); })
-      .catch(function () { info.textContent = 'No se pudo abrir la cámara. Permita el acceso a la cámara en el navegador.'; });
-  }
-
-  /* ---------- limpieza de fotos (5 días después de la visita) ---------- */
-  function fechaISOHaceDias(n) {
-    var d = new Date();
-    d.setDate(d.getDate() - n);
-    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  }
-
-  async function limpiarFotosViejas() {
-    try {
-      var r = await sb.from('visitas').select('id, foto_path')
-        .not('foto_path', 'is', null)
-        .lt('fecha_visita', fechaISOHaceDias(5))
-        .limit(200);
-      if (r.error || !r.data || !r.data.length) return;
-      var del = await sb.storage.from(BUCKET).remove(r.data.map(function (x) { return x.foto_path; }));
-      if (del.error) return;
-      await sb.rpc('marcar_fotos_borradas', { p_ids: r.data.map(function (x) { return x.id; }) });
-    } catch (e) { /* se reintenta la próxima vez */ }
-  }
-
   /* ---------- sesión ---------- */
   async function iniciar() {
+    if (!configurado) {
+      mostrarLogin('Falta configurar la aplicación: revise el archivo config.js (URL y llave de su proyecto de Supabase).');
+      return;
+    }
     var r = await sb.auth.getSession();
     if (r.data && r.data.session) await cargarPerfil(r.data.session.user);
     else mostrarLogin();
@@ -551,6 +540,7 @@
 
   $form.addEventListener('submit', async function (e) {
     e.preventDefault();
+    if (!sb) { mostrarLogin('Falta configurar la aplicación (URL y llave de Supabase).'); return; }
     var correo = document.getElementById('correo').value.trim();
     var clave = document.getElementById('clave').value;
     if (!correo || !clave) { mostrarLogin('Escriba su correo y su contraseña.'); return; }
@@ -588,27 +578,25 @@
 
   $formReg.addEventListener('submit', async function (e) {
     e.preventDefault();
+    if (!sb) { avisoRegistro('Falta configurar la aplicación (URL y llave de Supabase).', 'error'); return; }
     var nombre = document.getElementById('reg-nombre').value.trim();
     var correo = document.getElementById('reg-correo').value.trim();
     var clave = document.getElementById('reg-clave').value;
     var codigo = document.getElementById('reg-codigo').value.trim().toUpperCase();
-    var tel = document.getElementById('reg-tel').value.trim();
-    if (nombre.length < 3) { avisoRegistro('Escriba su nombre completo.', 'error'); return; }
+    if (!nombreCompleto(nombre)) { avisoRegistro('Escriba su nombre completo (nombre y apellido).', 'error'); return; }
     if (!correo || correo.indexOf('@') < 1) { avisoRegistro('Escriba un correo válido.', 'error'); return; }
-    if (tel.replace(/\D/g, '').length < 8) { avisoRegistro('Escriba su número de teléfono (mínimo 8 dígitos).', 'error'); return; }
     if (clave.length < 8) { avisoRegistro('La contraseña debe tener al menos 8 caracteres.', 'error'); return; }
     if (!codigo) { avisoRegistro('Escriba el código de su casa.', 'error'); return; }
 
     $btnRegistrar.disabled = true;
     $btnRegistrar.textContent = 'Creando cuenta…';
-    var r = await sb.auth.signUp({ email: correo, password: clave, options: { data: { nombre: nombre, codigo: codigo, telefono: tel } } });
+    var r = await sb.auth.signUp({ email: correo, password: clave, options: { data: { nombre: nombre, codigo: codigo } } });
     $btnRegistrar.disabled = false;
     $btnRegistrar.textContent = 'Crear cuenta';
 
     if (r.error) {
       var m = String(r.error.message || '').toLowerCase();
-      if (m.indexOf('database error') !== -1) avisoRegistro('El código de casa no es válido o ya no tiene espacios disponibles. Pida uno nuevo a la administración.', 'error');
-      else if (m.indexOf('already registered') !== -1) avisoRegistro('Ese correo ya tiene una cuenta. Toque “Ya tengo cuenta” e inicie sesión.', 'error');
+      if (m.indexOf('already registered') !== -1) avisoRegistro('Ese correo ya tiene una cuenta. Toque “Ya tengo cuenta” e inicie sesión.', 'error');
       else if (m.indexOf('password') !== -1) avisoRegistro('La contraseña es muy débil. Use al menos 8 caracteres.', 'error');
       else if (m.indexOf('rate') !== -1 || m.indexOf('security purposes') !== -1) avisoRegistro('Demasiados intentos. Espere unos minutos e intente de nuevo.', 'error');
       else if (m.indexOf('email') !== -1) avisoRegistro('Revise que el correo esté bien escrito.', 'error');
@@ -616,139 +604,160 @@
       return;
     }
     if (r.data && r.data.session) {
+      var rr = await sb.rpc('registrar_vecino', { p_codigo: codigo, p_nombre: nombre });
+      if (rr.error) mensajeInicial = { texto: mensajeRpc(rr.error), clase: 'error' };
       document.getElementById('reg-clave').value = '';
       await cargarPerfil(r.data.user);
     } else {
-      avisoRegistro('Cuenta creada. Revise su correo para confirmarla y luego inicie sesión.', 'ok');
+      avisoRegistro('Cuenta creada. Revise su correo para confirmarla, inicie sesión y complete su registro con el código de su casa.', 'ok');
     }
   });
 
   document.getElementById('btn-salir').addEventListener('click', async function () {
     detenerTemporizador();
-    await sb.auth.signOut();
+    if (sb) await sb.auth.signOut();
     $contenido.textContent = '';
     cambiarModo(false);
     mostrarLogin();
   });
 
   /* ---------- perfil y vistas por rol ---------- */
+  function vistaCompletar(usuario) {
+    var meta = usuario.user_metadata || {};
+    $contenido.appendChild(el('h1', { text: 'Un último paso' }));
+    $contenido.appendChild(el('p', { class: 'proximo', text: 'Escriba el código de su casa para terminar de crear su cuenta. Se lo da la administración.' }));
+    var msg = el('p', { class: 'mensaje', role: 'status', hidden: 'hidden' });
+    if (mensajeInicial) { msg.className = 'mensaje ' + mensajeInicial.clase; msg.textContent = mensajeInicial.texto; msg.hidden = false; mensajeInicial = null; }
+    var nombre = el('input', { type: 'text', id: 'c-nombre', autocomplete: 'name', value: meta.nombre || '' });
+    var codigo = el('input', { type: 'text', id: 'c-codigo', autocomplete: 'off', autocapitalize: 'characters', placeholder: 'XXXXX-XXXXX', value: meta.codigo || '' });
+    var btn = el('button', { class: 'btn-primario', type: 'submit', text: 'Terminar registro' });
+    var form = el('form', { class: 'tarjeta', novalidate: 'novalidate' }, [
+      msg,
+      el('div', { class: 'campo' }, [el('label', { for: 'c-nombre', text: 'Nombre completo' }), nombre]),
+      el('div', { class: 'campo' }, [el('label', { for: 'c-codigo', text: 'Código de su casa' }), codigo]),
+      btn
+    ]);
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var n = nombre.value.trim(), c = codigo.value.trim().toUpperCase();
+      if (!nombreCompleto(n) || !c) { msg.className = 'mensaje error'; msg.textContent = 'Escriba su nombre completo (nombre y apellido) y el código de su casa.'; msg.hidden = false; return; }
+      btn.disabled = true;
+      var r = await sb.rpc('registrar_vecino', { p_codigo: c, p_nombre: n });
+      btn.disabled = false;
+      if (r.error) { msg.className = 'mensaje error'; msg.textContent = mensajeRpc(r.error); msg.hidden = false; return; }
+      await cargarPerfil(usuario);
+    });
+    $contenido.appendChild(form);
+  }
+
   async function cargarPerfil(usuario) {
     detenerTemporizador();
     var r = await sb.from('perfiles')
-      .select('nombre, rol, activo, casa_id, telefono, casas(codigo)')
+      .select('nombre, rol, condominio_id, casa_id, casas(numero), condominios(nombre)')
       .eq('id', usuario.id)
       .maybeSingle();
 
-    if (r.error || !r.data) {
+    if (r.error) {
       await sb.auth.signOut();
-      mostrarLogin('Su usuario no tiene perfil. Comuníquese con la administración.');
+      mostrarLogin('No se pudo cargar su perfil. Intente de nuevo.');
+      return;
+    }
+    $contenido.textContent = '';
+    if (!r.data) {
+      tituloBarra('');
+      vistaCompletar(usuario);
+      mostrarApp();
       return;
     }
     var p = r.data;
-    if (!p.activo) {
-      await sb.auth.signOut();
-      mostrarLogin('Su usuario está desactivado. Comuníquese con la administración.');
-      return;
-    }
+    var nombreCondo = p.condominios ? p.condominios.nombre : '';
+    miCondominio = nombreCondo;
+    tituloBarra(nombreCondo);
 
-    $contenido.textContent = '';
     $contenido.appendChild(el('h1', { text: 'Hola, ' + p.nombre }));
     var datos = el('div', { class: 'datos' }, [
-      el('span', { class: 'insignia' + (p.rol === 'admin' ? ' admin' : ''), text: NOMBRE_ROL[p.rol] || p.rol })
+      el('span', { class: 'insignia' + (p.rol === 'admin' || p.rol === 'superadmin' ? ' admin' : ''), text: NOMBRE_ROL[p.rol] || p.rol })
     ]);
-    if (p.casas && p.casas.codigo) {
-      datos.appendChild(el('span', { class: 'insignia', text: 'Casa ' + p.casas.codigo }));
-    }
+    if (p.casas && p.casas.numero) datos.appendChild(el('span', { class: 'insignia', text: 'Casa ' + p.casas.numero }));
     $contenido.appendChild(datos);
 
-    if (p.rol === 'admin') await vistaAdmin(usuario.id);
+    if (p.rol === 'admin' || p.rol === 'superadmin') await vistaAdmin(p, usuario.id);
     else if (p.rol === 'guardia') vistaGuardia();
-    else vistaResidente(p, usuario.id);
-    visitaDesdeEnlace = null;
-    if (p.rol === 'admin' || p.rol === 'guardia') limpiarFotosViejas();
+    else vistaVecino(p, usuario.id);
 
     mostrarApp();
   }
 
-  /* ---------- tarjeta de visita (compartida) ---------- */
-  async function verFoto(path, contenedor, boton, bucket) {
-    if (!boton.dataset.txt) boton.dataset.txt = boton.textContent;
-    if (contenedor.firstChild) { contenedor.textContent = ''; boton.textContent = boton.dataset.txt; return; }
+  /* ---------- tarjetas ---------- */
+  function estadoEfectivo(v) {
+    if (v.estado === 'autorizada' && new Date(v.valida_hasta) <= new Date()) return 'vencida';
+    return v.estado;
+  }
+
+  async function accionRpc(boton, estado, nombreRpc, uuid, textoError, alCambiar) {
     boton.disabled = true;
-    var r = await sb.storage.from(bucket || BUCKET).createSignedUrl(path, 600);
-    boton.disabled = false;
-    if (r.error || !r.data) { contenedor.appendChild(el('p', { class: 'estado error', text: 'No se pudo cargar la foto.' })); return; }
-    contenedor.appendChild(el('img', { src: r.data.signedUrl, alt: 'Documento de la visita' }));
-    boton.textContent = 'Ocultar';
+    var r = await sb.rpc(nombreRpc, { p_qr: uuid });
+    if (r.error) {
+      boton.disabled = false;
+      estado.className = 'estado error';
+      estado.textContent = mensajeRpc(r.error) || textoError;
+    } else if (alCambiar) alCambiar();
   }
 
   function tarjetaVisita(v, op) {
-    var titulo = el('p', { class: 'visita-nombre', text: v.nombre_visita });
-    var etiqueta = el('span', { class: 'insignia ' + v.estado, text: NOMBRE_ESTADO[v.estado] || v.estado });
-    var vehiculo = NOMBRE_TIPO[v.tipo_ingreso] + (v.placa ? ' · ' + v.placa : '');
-    var l1 = (op.mostrarCasa && v.casas ? 'Casa ' + v.casas.codigo + ' · ' : '') + vehiculo;
-    var l2 = 'Autorizó: ' + v.autorizado_nombre + ' · ' + fechaLinda(v.fecha_visita);
-    if (v.estado === 'ingresada' && v.ingreso_en) l2 += ' · Dentro desde las ' + horaLinda(v.ingreso_en);
-    if (v.estado === 'salio') l2 += ' · Entró ' + horaLinda(v.ingreso_en) + ' · Salió ' + horaLinda(v.salida_en);
+    var ef = estadoEfectivo(v);
+    var etiqueta = el('span', { class: 'insignia ' + ef, text: NOMBRE_ESTADO[ef] || ef });
+    var l1 = [op.mostrarCasa && v.casas ? 'Casa ' + v.casas.numero : '', v.recurrente_id ? 'Recurrente' : ''].filter(Boolean).join(' · ');
+    var l2 = '';
+    if (ef === 'autorizada') l2 = 'QR válido hasta ' + fechaHora(v.valida_hasta);
+    else if (ef === 'vencida') l2 = 'Venció el ' + fechaHora(v.valida_hasta);
+    else if (ef === 'ingresada') l2 = 'Dentro desde las ' + horaLinda(v.hora_ingreso);
+    else if (ef === 'finalizada') l2 = 'Entró ' + horaLinda(v.hora_ingreso) + (v.hora_salida ? ' · Salió ' + horaLinda(v.hora_salida) : ' · Salida no registrada');
+    else l2 = 'Creada el ' + fechaHora(v.creado_en);
 
     var acciones = el('div', { class: 'visita-acciones' });
     var estado = el('span', { class: 'estado', role: 'status' });
-    var zonaFoto = el('div');
-    var zonaQR = null;
+    var zonaQr = el('div');
 
-    if (op.foto && v.foto_path) {
-      var bFoto = el('button', { class: 'btn-sec', type: 'button', text: 'Ver DPI o licencia' });
-      bFoto.addEventListener('click', function () { verFoto(v.foto_path, zonaFoto, bFoto); });
-      acciones.appendChild(bFoto);
-    }
-    if (op.qr && v.estado === 'autorizada') {
-      zonaQR = el('div');
-      var bQR = el('button', { class: 'btn-sec', type: 'button', text: 'Ver QR' });
-      bQR.addEventListener('click', function () {
-        if (zonaQR.firstChild) { zonaQR.textContent = ''; bQR.textContent = 'Ver QR'; return; }
-        if (typeof qrcode === 'undefined') { estado.className = 'estado error'; estado.textContent = 'No se pudo generar el QR. Revise su conexión.'; return; }
-        zonaQR.appendChild(el('img', { class: 'qr-img', src: dataUrlQR(textoQR(v.id)), alt: 'Código QR de la visita' }));
-        zonaQR.appendChild(el('p', { class: 'visita-datos', text: 'Envíe este QR a su visita. Debe mostrarlo en la garita.' }));
-        bQR.textContent = 'Ocultar QR';
+    if (op.qr && ef === 'autorizada') {
+      var bQr = el('button', { class: 'btn-primario', type: 'button', text: 'Ver QR', style: 'width:auto' });
+      bQr.addEventListener('click', function () {
+        mostrarQr(zonaQr, bQr, 'CG-V-' + v.qr_token, 'Muéstrelo al guardia. Sirve una sola vez. Puede tomar una captura y enviarla a su visita.');
       });
-      acciones.appendChild(bQR);
-      var bComp = el('button', { class: 'btn-sec', type: 'button', text: 'Compartir QR' });
-      bComp.addEventListener('click', function () { compartirQR(v, estado, bComp); });
-      acciones.appendChild(bComp);
+      acciones.appendChild(bQr);
+      var bWa = el('button', { class: 'btn-sec', type: 'button', text: 'Enviar por WhatsApp' });
+      bWa.addEventListener('click', function () {
+        var casa = v.casas ? v.casas.numero : '';
+        compartirPase({
+          qr: 'CG-V-' + v.qr_token, condominio: miCondominio, titulo: 'PASE DE VISITA', nombre: v.nombre_visitante,
+          lineas: [casa ? 'Casa ' + casa : '', 'Válido hasta ' + fechaHora(v.valida_hasta), 'Sirve una sola vez'].filter(Boolean)
+        }, 'Hola, le comparto su pase de visita para ' + (miCondominio || 'el condominio') + (casa ? ', casa ' + casa : '') +
+          '. Presente el código QR de la imagen al guardia. Sirve una sola vez y es válido hasta ' + fechaHora(v.valida_hasta) + '.', estado);
+      });
+      acciones.appendChild(bWa);
+      if (op.abrir === v.id) setTimeout(function () { bQr.click(); }, 0);
     }
-    if (op.ingreso && v.estado === 'autorizada') {
+    if (op.ingreso && ef === 'autorizada') {
       var bIng = el('button', { class: 'btn-primario', type: 'button', text: 'Registrar ingreso', style: 'width:auto' });
-      bIng.addEventListener('click', async function () {
-        bIng.disabled = true;
-        var r = await sb.rpc('marcar_ingreso', { p_visita: v.id });
-        if (r.error || r.data !== true) {
-          bIng.disabled = false;
-          estado.className = 'estado error';
-          estado.textContent = 'No se pudo registrar. Actualice la lista.';
-        } else if (op.alCambiar) op.alCambiar();
+      bIng.addEventListener('click', function () {
+        accionRpc(bIng, estado, 'registrar_ingreso_visita', v.qr_token, 'No se pudo registrar.', op.alCambiar);
       });
       acciones.appendChild(bIng);
     }
-    if (op.salida && v.estado === 'ingresada') {
+    if (op.salida && ef === 'ingresada') {
       var bSal = el('button', { class: 'btn-primario', type: 'button', text: 'Registrar salida', style: 'width:auto' });
-      bSal.addEventListener('click', async function () {
-        bSal.disabled = true;
-        var r = await sb.rpc('marcar_salida', { p_visita: v.id });
-        if (r.error || r.data !== true) {
-          bSal.disabled = false;
-          estado.className = 'estado error';
-          estado.textContent = 'No se pudo registrar la salida. Actualice la lista.';
-        } else if (op.alCambiar) op.alCambiar();
+      bSal.addEventListener('click', function () {
+        accionRpc(bSal, estado, 'registrar_salida', v.qr_token, 'No se pudo registrar la salida.', op.alCambiar);
       });
       acciones.appendChild(bSal);
     }
-    if (op.cancelar && v.estado === 'autorizada') {
-      var bCan = el('button', { class: 'btn-peligro', type: 'button', text: 'Cancelar autorización' });
+    if (op.cancelar && ef === 'autorizada') {
+      var bCan = el('button', { class: 'btn-peligro', type: 'button', text: 'Cancelar' });
       bCan.addEventListener('click', async function () {
-        if (!window.confirm('¿Cancelar la autorización de ' + v.nombre_visita + '?')) return;
+        if (!window.confirm('¿Cancelar la autorización de ' + v.nombre_visitante + '?')) return;
         bCan.disabled = true;
-        var r = await sb.rpc('cancelar_visita', { p_visita: v.id });
-        if (r.error || r.data !== true) {
+        var r = await sb.from('visitas').update({ estado: 'cancelada' }).eq('id', v.id).select('id');
+        if (r.error || !r.data || !r.data.length) {
           bCan.disabled = false;
           estado.className = 'estado error';
           estado.textContent = 'No se pudo cancelar. Actualice la lista.';
@@ -758,272 +767,135 @@
     }
     if (acciones.children.length) acciones.appendChild(estado);
 
-    return el('div', { class: 'visita ' + v.estado }, [
-      el('div', { class: 'visita-cab' }, [titulo, etiqueta]),
+    return el('div', { class: 'visita ' + ef }, [
+      el('div', { class: 'visita-cab' }, [el('p', { class: 'visita-nombre', text: v.nombre_visitante }), etiqueta]),
       el('p', { class: 'visita-datos', text: l1 }),
       el('p', { class: 'visita-datos', text: l2 }),
       acciones.children.length ? acciones : null,
-      zonaQR,
-      (op.foto && !v.foto_path) ? el('p', { class: 'visita-datos', text: 'Foto del documento eliminada (pasaron más de 5 días).' }) : null,
-      zonaFoto
+      zonaQr
     ]);
   }
 
-  var CAMPOS_VISITA = 'id, nombre_visita, tipo_ingreso, placa, foto_path, fecha_visita, estado, autorizado_nombre, creado_en, ingreso_en, salida_en, casas(codigo)';
+  function aplicaHoy(r) {
+    var d = new Date().getDay();
+    var iso = d === 0 ? 7 : d;
+    var hoy = hoyISO();
+    return r.activa && r.dias_semana.indexOf(iso) !== -1 && r.fecha_desde <= hoy && (!r.fecha_hasta || r.fecha_hasta >= hoy);
+  }
 
-  /* ---------- residente ---------- */
-  function panelVisitas(p, miId, raiz) {
+  function tarjetaRec(r, op) {
+    var clase = r.activa ? 'activa' : 'pausada';
+    var etiquetas = [el('span', { class: 'insignia ' + (r.activa ? 'autorizada' : 'cancelada'), text: r.activa ? 'Activa' : 'Pausada' })];
+    if (op.mostrarHoy) etiquetas.unshift(el('span', { class: 'insignia ' + (aplicaHoy(r) ? 'ingresada' : 'vencida'), text: aplicaHoy(r) ? 'Hoy sí' : 'Hoy no' }));
+    var dias = r.dias_semana.slice().sort(function (a, b) { return a - b; }).map(function (d) { return DIAS[d - 1]; }).join(', ');
+    var l1 = [op.mostrarCasa && r.casas ? 'Casa ' + r.casas.numero : '', r.motivo || ''].filter(Boolean).join(' · ');
+    var l2 = dias + ' · ' + String(r.hora_desde).slice(0, 5) + ' a ' + String(r.hora_hasta).slice(0, 5);
+    var l3 = 'Desde ' + fechaLinda(r.fecha_desde) + (r.fecha_hasta ? ' hasta ' + fechaLinda(r.fecha_hasta) : ' · sin fecha final');
+
+    var acciones = el('div', { class: 'visita-acciones' });
+    var estado = el('span', { class: 'estado', role: 'status' });
+    var zonaQr = el('div');
+
+    if (op.qr && r.activa) {
+      var bQr = el('button', { class: 'btn-primario', type: 'button', text: 'Ver QR', style: 'width:auto' });
+      bQr.addEventListener('click', function () {
+        mostrarQr(zonaQr, bQr, 'CG-R-' + r.qr_token, 'QR permanente de esta persona. Solo funciona en los días y horarios permitidos, una entrada por día.');
+      });
+      acciones.appendChild(bQr);
+      var bWaR = el('button', { class: 'btn-sec', type: 'button', text: 'Enviar por WhatsApp' });
+      bWaR.addEventListener('click', function () {
+        var casa = r.casas ? r.casas.numero : '';
+        compartirPase({
+          qr: 'CG-R-' + r.qr_token, condominio: miCondominio, titulo: 'PASE DE VISITA RECURRENTE', nombre: r.nombre_visitante,
+          lineas: [casa ? 'Casa ' + casa : '', l2].filter(Boolean)
+        }, 'Hola, le comparto su pase de visita recurrente para ' + (miCondominio || 'el condominio') + (casa ? ', casa ' + casa : '') +
+          '. Permitido: ' + l2 + '. Presente el código QR de la imagen al guardia.', estado);
+      });
+      acciones.appendChild(bWaR);
+    }
+    if (op.guardia && r.activa) {
+      var bIng = el('button', { class: 'btn-primario', type: 'button', text: 'Registrar ingreso', style: 'width:auto' });
+      bIng.addEventListener('click', function () {
+        accionRpc(bIng, estado, 'registrar_ingreso_recurrente', r.qr_token, 'No se pudo registrar.', function () {
+          estado.className = 'estado ok'; estado.textContent = 'Ingreso registrado.'; bIng.disabled = false;
+          if (op.alCambiar) op.alCambiar();
+        });
+      });
+      var bSal = el('button', { class: 'btn-sec', type: 'button', text: 'Registrar salida' });
+      bSal.addEventListener('click', function () {
+        accionRpc(bSal, estado, 'registrar_salida', r.qr_token, 'No se pudo registrar la salida.', function () {
+          estado.className = 'estado ok'; estado.textContent = 'Salida registrada.'; bSal.disabled = false;
+          if (op.alCambiar) op.alCambiar();
+        });
+      });
+      acciones.appendChild(bIng);
+      acciones.appendChild(bSal);
+    }
+    if (op.gestionar) {
+      var bPausa = el('button', { class: 'btn-sec', type: 'button', text: r.activa ? 'Pausar' : 'Activar' });
+      bPausa.addEventListener('click', async function () {
+        bPausa.disabled = true;
+        var x = await sb.from('visitas_recurrentes').update({ activa: !r.activa }).eq('id', r.id).select('id');
+        if (x.error || !x.data || !x.data.length) {
+          bPausa.disabled = false;
+          estado.className = 'estado error'; estado.textContent = 'No se pudo cambiar. Intente de nuevo.';
+        } else if (op.alCambiar) op.alCambiar();
+      });
+      var bDel = el('button', { class: 'btn-peligro', type: 'button', text: 'Eliminar' });
+      bDel.addEventListener('click', async function () {
+        if (!window.confirm('¿Eliminar a ' + r.nombre_visitante + ' de las visitas recurrentes?')) return;
+        bDel.disabled = true;
+        var x = await sb.from('visitas_recurrentes').delete().eq('id', r.id).select('id');
+        if (x.error || !x.data || !x.data.length) {
+          bDel.disabled = false;
+          estado.className = 'estado error'; estado.textContent = 'No se pudo eliminar. Intente de nuevo.';
+        } else if (op.alCambiar) op.alCambiar();
+      });
+      acciones.appendChild(bPausa);
+      acciones.appendChild(bDel);
+    }
+    if (acciones.children.length) acciones.appendChild(estado);
+
+    return el('div', { class: 'visita ' + clase }, [
+      el('div', { class: 'visita-cab' }, [el('p', { class: 'visita-nombre', text: r.nombre_visitante }), el('span', {}, etiquetas)]),
+      el('p', { class: 'visita-datos', text: l1 }),
+      el('p', { class: 'visita-datos', text: l2 }),
+      el('p', { class: 'visita-datos', text: l3 }),
+      acciones.children.length ? acciones : null,
+      zonaQr
+    ]);
+  }
+
+  /* ---------- vecino ---------- */
+  function vistaVecino(p, miId) {
     if (!p.casa_id) {
-      raiz.appendChild(el('p', { class: 'mensaje aviso',
+      $contenido.appendChild(el('p', { class: 'mensaje aviso',
         text: 'Aún no tiene una casa asignada. Pida a la administración que la asigne para poder autorizar visitas.' }));
       return;
     }
+    var pV = el('div'), pR = el('div');
+    pestanas([{ titulo: 'Visitas', nodo: pV }, { titulo: 'Recurrentes', nodo: pR }], $contenido);
+    panelVisitasVecino(p, miId, pV);
+    panelRecurrentesVecino(p, miId, pR);
+  }
 
+  function panelVisitasVecino(p, miId, raiz) {
     raiz.appendChild(el('h2', { text: 'Autorizar una visita' }));
-
     var msg = el('p', { class: 'mensaje', role: 'status', hidden: 'hidden' });
-    var nombre = el('input', { type: 'text', id: 'v-nombre', autocomplete: 'off' });
-    var tipo = el('select', { id: 'v-tipo' }, [
-      el('option', { value: 'carro', text: 'Carro' }),
-      el('option', { value: 'moto', text: 'Moto' }),
-      el('option', { value: 'peatonal', text: 'Peatonal' })
+    var nombre = el('input', { type: 'text', id: 'v-nombre', autocomplete: 'off', maxlength: '80' });
+    var vigencia = el('select', { id: 'v-vig' }, [
+      el('option', { value: '6', text: 'Próximas 6 horas' }),
+      el('option', { value: '12', text: 'Próximas 12 horas' }),
+      el('option', { value: '24', text: 'Próximas 24 horas' }),
+      el('option', { value: '72', text: 'Próximos 3 días' })
     ]);
-    var placa = el('input', { type: 'text', id: 'v-placa', autocomplete: 'off', maxlength: '12' });
-    var campoPlaca = el('div', { class: 'campo' }, [el('label', { for: 'v-placa', text: 'Placa del vehículo' }), placa]);
-    var fecha = el('input', { type: 'date', id: 'v-fecha', value: hoyISO(), min: hoyISO() });
-    var foto = el('input', { type: 'file', id: 'v-foto', accept: 'image/*' });
+    vigencia.value = '24';
     var btn = el('button', { class: 'btn-primario', type: 'submit', text: 'Autorizar visita' });
-
-    tipo.addEventListener('change', function () { campoPlaca.hidden = tipo.value === 'peatonal'; });
-
     var form = el('form', { class: 'tarjeta', novalidate: 'novalidate' }, [
       msg,
       el('div', { class: 'grid-form' }, [
-        el('div', { class: 'campo' }, [el('label', { for: 'v-nombre', text: 'Nombre de la visita' }), nombre]),
-        el('div', { class: 'campo' }, [el('label', { for: 'v-fecha', text: 'Fecha de la visita' }), fecha]),
-        el('div', { class: 'campo' }, [el('label', { for: 'v-tipo', text: 'Cómo ingresa' }), tipo]),
-        campoPlaca
-      ]),
-      el('div', { class: 'campo' }, [
-        el('label', { for: 'v-foto', text: 'Suba una foto del DPI o de la licencia de la visita' }),
-        foto,
-        el('p', { class: 'ayuda', style: 'margin-bottom:0', text: 'La foto solo sirve para identificar a la visita y se elimina automáticamente 5 días después de la fecha de la visita.' })
-      ]),
-      btn
-    ]);
-    raiz.appendChild(form);
-
-    function aviso(texto, clase) {
-      msg.className = 'mensaje ' + clase; msg.textContent = texto; msg.hidden = false;
-    }
-
-    form.addEventListener('submit', async function (e) {
-      e.preventDefault();
-      var n = nombre.value.trim();
-      var pl = placa.value.trim();
-      if (!n) { aviso('Escriba el nombre de la visita.', 'error'); return; }
-      if (tipo.value !== 'peatonal' && !pl) { aviso('Escriba la placa del vehículo.', 'error'); return; }
-      if (!fecha.value || fecha.value < hoyISO()) { aviso('Elija una fecha válida (hoy o después).', 'error'); return; }
-      if (!foto.files || !foto.files[0]) { aviso('Suba la foto del DPI o de la licencia de la visita.', 'error'); return; }
-
-      btn.disabled = true; btn.textContent = 'Guardando…';
-      var ruta = null;
-      try {
-        var blob = await comprimirImagen(foto.files[0], 1280, 0.8);
-        ruta = miId + '/' + crypto.randomUUID() + '.jpg';
-        var up = await sb.storage.from(BUCKET).upload(ruta, blob, { contentType: 'image/jpeg' });
-        if (up.error) throw new Error('No se pudo subir la foto. Intente de nuevo.');
-        var ins = await sb.from('visitas').insert({
-          casa_id: p.casa_id,
-          nombre_visita: n,
-          tipo_ingreso: tipo.value,
-          placa: tipo.value === 'peatonal' ? null : pl,
-          foto_path: ruta,
-          fecha_visita: fecha.value
-        });
-        if (ins.error) {
-          await sb.storage.from(BUCKET).remove([ruta]);
-          throw new Error('No se pudo guardar la autorización. Intente de nuevo.');
-        }
-        aviso('Visita autorizada. Toque “Ver QR” o “Compartir QR” en la lista para enviárselo a su visita.', 'ok');
-        nombre.value = ''; placa.value = ''; foto.value = ''; tipo.value = 'carro';
-        campoPlaca.hidden = false; fecha.value = hoyISO();
-        refrescar();
-      } catch (err) {
-        aviso(err.message || 'No se pudo autorizar la visita.', 'error');
-      }
-      btn.disabled = false; btn.textContent = 'Autorizar visita';
-    });
-
-    raiz.appendChild(el('h2', { text: 'Visitas de mi casa' }));
-    var lista = el('div');
-    raiz.appendChild(lista);
-
-    async function refrescar() {
-      var r = await sb.from('visitas').select(CAMPOS_VISITA).order('creado_en', { ascending: false }).limit(30);
-      lista.textContent = '';
-      if (r.error) { lista.appendChild(el('p', { class: 'mensaje error', text: 'No se pudo cargar las visitas.' })); return; }
-      if (!r.data.length) { lista.appendChild(el('p', { class: 'vacio', text: 'Todavía no ha autorizado visitas.' })); return; }
-      r.data.forEach(function (v) {
-        lista.appendChild(tarjetaVisita(v, { cancelar: true, qr: true, alCambiar: refrescar }));
-      });
-    }
-    refrescar();
-  }
-
-
-  function vistaResidente(p, miId) {
-    var pV = el('div'), pR = el('div'), pP = el('div');
-    var avisoTel = p.telefono ? null : el('p', { class: 'mensaje aviso', text: 'Agregue su teléfono en la pestaña “Mi perfil” para que la garita pueda llamarle.' });
-    if (avisoTel) pV.appendChild(avisoTel);
-    panelVisitas(p, miId, pV);
-    panelReportes(miId, pR);
-    panelPerfil(p, pP, avisoTel);
-    pestanas([{ titulo: 'Visitas', nodo: pV }, { titulo: 'Reportes', nodo: pR }, { titulo: 'Mi perfil', nodo: pP }]);
-  }
-
-  function panelPerfil(p, raiz, avisoTel) {
-    raiz.appendChild(el('h2', { text: 'Mi perfil' }));
-    var msg = el('p', { class: 'mensaje', role: 'status', hidden: 'hidden' });
-    var tel = el('input', { type: 'text', id: 'perf-tel', value: p.telefono || '', inputmode: 'tel', maxlength: '20', autocomplete: 'tel' });
-    var btn = el('button', { class: 'btn-primario', type: 'submit', text: 'Guardar teléfono' });
-    var form = el('form', { class: 'tarjeta', novalidate: 'novalidate' }, [
-      msg,
-      el('p', { class: 'proximo', text: 'Su teléfono lo ve solo la garita, para llamarle cuando llegue alguien a su casa sin autorización.' }),
-      el('div', { class: 'campo' }, [el('label', { for: 'perf-tel', text: 'Teléfono' }), tel]),
-      btn
-    ]);
-    raiz.appendChild(form);
-    form.addEventListener('submit', async function (e) {
-      e.preventDefault();
-      if (tel.value.replace(/\D/g, '').length < 8) {
-        msg.className = 'mensaje error'; msg.textContent = 'Escriba un teléfono de al menos 8 dígitos.'; msg.hidden = false; return;
-      }
-      btn.disabled = true; btn.textContent = 'Guardando…';
-      var r = await sb.rpc('guardar_mi_telefono', { p_tel: tel.value.trim() });
-      btn.disabled = false; btn.textContent = 'Guardar teléfono';
-      if (r.error || r.data !== true) {
-        msg.className = 'mensaje error'; msg.textContent = 'No se pudo guardar. Intente de nuevo.';
-      } else {
-        p.telefono = tel.value.trim();
-        msg.className = 'mensaje ok'; msg.textContent = 'Teléfono guardado.';
-        if (avisoTel) avisoTel.hidden = true;
-      }
-      msg.hidden = false;
-    });
-  }
-
-  function pestanas(paneles) {
-    var barra = el('div', { class: 'pestanas', role: 'tablist' });
-    var botones = [];
-    function mostrar(i) {
-      paneles.forEach(function (p, j) {
-        p.nodo.hidden = j !== i;
-        botones[j].className = j === i ? 'activa' : '';
-        botones[j].setAttribute('aria-selected', j === i ? 'true' : 'false');
-      });
-    }
-    paneles.forEach(function (p, i) {
-      var b = el('button', { type: 'button', role: 'tab', text: p.titulo });
-      b.addEventListener('click', function () { mostrar(i); });
-      botones.push(b);
-      barra.appendChild(b);
-    });
-    $contenido.appendChild(barra);
-    paneles.forEach(function (p) { $contenido.appendChild(p.nodo); });
-    mostrar(0);
-  }
-
-  /* ---------- reportes ---------- */
-  function tarjetaReporte(rep, admin, alCambiar) {
-    var cab = el('div', { class: 'visita-cab' }, [
-      el('p', { class: 'visita-nombre', text: NOMBRE_CATEGORIA[rep.categoria] || rep.categoria }),
-      el('span', { class: 'insignia ' + rep.estado, text: NOMBRE_ESTADO_REPORTE[rep.estado] || rep.estado })
-    ]);
-    var l1 = (rep.casa_rep ? 'Casa reportada: ' + rep.casa_rep.codigo : 'Casa reportada: no indicada') + ' · ' + fechaHora(rep.creado_en);
-    var nodos = [cab, el('p', { class: 'visita-datos', text: l1 })];
-
-    if (admin) {
-      var l2 = rep.anonimo
-        ? 'Enviado de forma anónima'
-        : 'Enviado por: ' + (rep.reportante_nombre || 'sin nombre') + (rep.casa_env ? ' (casa ' + rep.casa_env.codigo + ')' : '');
-      nodos.push(el('p', { class: 'visita-datos', text: l2 }));
-    }
-    nodos.push(el('p', { class: 'reporte-texto', text: rep.descripcion }));
-    if (!admin && rep.nota_admin) {
-      nodos.push(el('p', { class: 'reporte-nota', text: 'Respuesta de la administración: ' + rep.nota_admin }));
-    }
-
-    if (rep.foto_path) {
-      var zonaFoto = el('div');
-      var bFoto = el('button', { class: 'btn-sec', type: 'button', text: 'Ver foto' });
-      bFoto.addEventListener('click', function () { verFoto(rep.foto_path, zonaFoto, bFoto, BUCKET_REPORTES); });
-      nodos.push(el('div', { class: 'visita-acciones' }, [bFoto]));
-      nodos.push(zonaFoto);
-    }
-
-    if (admin) {
-      var id = 'rep-' + rep.id;
-      var sel = el('select', { id: id + '-e' });
-      ['nuevo', 'en_revision', 'atendido', 'descartado'].forEach(function (e) {
-        sel.appendChild(el('option', { value: e, text: NOMBRE_ESTADO_REPORTE[e] }));
-      });
-      sel.value = rep.estado;
-      var nota = el('textarea', { id: id + '-n', rows: '2', maxlength: '500' });
-      nota.value = rep.nota_admin || '';
-      var estado = el('span', { class: 'estado', role: 'status' });
-      var guardar = el('button', { class: 'btn-sec', type: 'button', text: 'Guardar' });
-      guardar.addEventListener('click', async function () {
-        guardar.disabled = true;
-        estado.className = 'estado';
-        estado.textContent = 'Guardando…';
-        var r = await sb.rpc('actualizar_reporte', { p_reporte: rep.id, p_estado: sel.value, p_nota: nota.value });
-        guardar.disabled = false;
-        if (r.error || r.data !== true) {
-          estado.className = 'estado error';
-          estado.textContent = 'No se pudo guardar. Intente de nuevo.';
-        } else if (alCambiar) alCambiar();
-      });
-      nodos.push(el('div', { class: 'reporte-admin' }, [
-        el('div', {}, [el('label', { for: id + '-e', text: 'Estado' }), sel]),
-        el('div', {}, [el('label', { for: id + '-n', text: 'Nota para el vecino (opcional)' }), nota]),
-        el('div', { class: 'fila-pie' }, [guardar, estado])
-      ]));
-    }
-    return el('div', { class: 'visita' }, nodos);
-  }
-
-  function panelReportes(miId, raiz) {
-    raiz.appendChild(el('h2', { text: 'Enviar un reporte' }));
-
-    var msg = el('p', { class: 'mensaje', role: 'status', hidden: 'hidden' });
-    var categoria = el('select', { id: 'r-cat' });
-    Object.keys(NOMBRE_CATEGORIA).forEach(function (k) {
-      categoria.appendChild(el('option', { value: k, text: NOMBRE_CATEGORIA[k] }));
-    });
-    var casaSel = el('select', { id: 'r-casa' }, [el('option', { value: '', text: 'No sé o no aplica' })]);
-    var desc = el('textarea', { id: 'r-desc', rows: '4', maxlength: '1000' });
-    var foto = el('input', { type: 'file', id: 'r-foto', accept: 'image/*' });
-    var anon = el('input', { type: 'checkbox', id: 'r-anon' });
-    var btn = el('button', { class: 'btn-primario', type: 'submit', text: 'Enviar reporte' });
-
-    sb.from('casas').select('id, codigo').then(function (r) {
-      if (r && r.data) r.data.slice().sort(compararCasas).forEach(function (c) {
-        casaSel.appendChild(el('option', { value: c.id, text: c.codigo }));
-      });
-    });
-
-    var form = el('form', { class: 'tarjeta', novalidate: 'novalidate' }, [
-      msg,
-      el('div', { class: 'grid-form' }, [
-        el('div', { class: 'campo' }, [el('label', { for: 'r-cat', text: 'Tipo de reporte' }), categoria]),
-        el('div', { class: 'campo' }, [el('label', { for: 'r-casa', text: 'Casa reportada (si la conoce)' }), casaSel])
-      ]),
-      el('div', { class: 'campo' }, [el('label', { for: 'r-desc', text: 'Qué ocurrió' }), desc]),
-      el('div', { class: 'campo' }, [el('label', { for: 'r-foto', text: 'Foto de evidencia (opcional)' }), foto]),
-      el('div', { class: 'campo' }, [
-        el('label', { class: 'check-linea', for: 'r-anon' }, [anon, el('span', { text: 'Enviar de forma anónima' })]),
-        el('p', { class: 'ayuda', text: 'Si lo marca, el reporte no guarda su nombre ni su casa, y usted no podrá verlo después en su lista.' })
+        el('div', { class: 'campo' }, [el('label', { for: 'v-nombre', text: 'Nombre completo de la visita' }), nombre]),
+        el('div', { class: 'campo' }, [el('label', { for: 'v-vig', text: 'El QR sirve durante' }), vigencia])
       ]),
       btn
     ]);
@@ -1033,50 +905,120 @@
 
     form.addEventListener('submit', async function (e) {
       e.preventDefault();
-      var texto = desc.value.trim();
-      if (texto.length < 10) { aviso('Describa lo ocurrido con al menos 10 letras.', 'error'); return; }
-      btn.disabled = true; btn.textContent = 'Enviando…';
-      var ruta = null;
-      try {
-        if (foto.files && foto.files[0]) {
-          var blob = await comprimirImagen(foto.files[0], 1280, 0.8);
-          ruta = (anon.checked ? 'anonimo' : miId) + '/' + crypto.randomUUID() + '.jpg';
-          var up = await sb.storage.from(BUCKET_REPORTES).upload(ruta, blob, { contentType: 'image/jpeg' });
-          if (up.error) throw new Error('No se pudo subir la foto. Intente de nuevo.');
-        }
-        var ins = await sb.from('reportes').insert({
-          categoria: categoria.value,
-          casa_reportada_id: casaSel.value || null,
-          descripcion: texto,
-          foto_path: ruta,
-          anonimo: anon.checked
-        });
-        if (ins.error) {
-          if (ruta) await sb.storage.from(BUCKET_REPORTES).remove([ruta]);
-          throw new Error('No se pudo enviar el reporte. Intente de nuevo.');
-        }
-        aviso(anon.checked ? 'Reporte anónimo enviado. Gracias por avisar.' : 'Reporte enviado. Gracias por avisar.', 'ok');
-        desc.value = ''; foto.value = ''; anon.checked = false; casaSel.value = ''; categoria.selectedIndex = 0;
-        misReportes();
-      } catch (err) {
-        aviso(err.message || 'No se pudo enviar el reporte.', 'error');
-      }
-      btn.disabled = false; btn.textContent = 'Enviar reporte';
+      var n = nombre.value.trim();
+      if (!nombreCompleto(n)) { aviso('Escriba el nombre completo de la visita (nombre y apellido).', 'error'); return; }
+      btn.disabled = true; btn.textContent = 'Guardando…';
+      var ins = await sb.from('visitas').insert({
+        condominio_id: p.condominio_id,
+        casa_id: p.casa_id,
+        creado_por: miId,
+        nombre_visitante: n,
+        valida_hasta: new Date(Date.now() + parseInt(vigencia.value, 10) * 3600000).toISOString()
+      }).select('id').single();
+      btn.disabled = false; btn.textContent = 'Autorizar visita';
+      if (ins.error || !ins.data) { aviso('No se pudo guardar la autorización. Intente de nuevo.', 'error'); return; }
+      aviso('Visita autorizada. Muestre el QR al guardia.', 'ok');
+      nombre.value = ''; vigencia.value = '24';
+      refrescar(ins.data.id);
     });
 
-    raiz.appendChild(el('h2', { text: 'Mis reportes' }));
-    raiz.appendChild(el('p', { class: 'proximo', text: 'Aquí solo aparecen los reportes enviados con su nombre. Los anónimos no se pueden consultar.' }));
+    raiz.appendChild(el('h2', { text: 'Visitas de mi casa' }));
     var lista = el('div');
     raiz.appendChild(lista);
 
-    async function misReportes() {
-      var r = await sb.from('reportes').select(CAMPOS_REPORTE).order('creado_en', { ascending: false }).limit(30);
+    async function refrescar(abrirId) {
+      var r = await sb.from('visitas').select(CAMPOS_VISITA).eq('casa_id', p.casa_id)
+        .order('creado_en', { ascending: false }).limit(30);
       lista.textContent = '';
-      if (r.error) { lista.appendChild(el('p', { class: 'mensaje error', text: 'No se pudo cargar sus reportes.' })); return; }
-      if (!r.data.length) { lista.appendChild(el('p', { class: 'vacio', text: 'Todavía no ha enviado reportes con su nombre.' })); return; }
-      r.data.forEach(function (rep) { lista.appendChild(tarjetaReporte(rep, false, null)); });
+      if (r.error) { lista.appendChild(el('p', { class: 'mensaje error', text: 'No se pudo cargar las visitas.' })); return; }
+      if (!r.data.length) { lista.appendChild(el('p', { class: 'vacio', text: 'Todavía no ha autorizado visitas.' })); return; }
+      r.data.forEach(function (v) {
+        lista.appendChild(tarjetaVisita(v, { qr: true, cancelar: true, abrir: abrirId, alCambiar: refrescar }));
+      });
     }
-    misReportes();
+    refrescar();
+  }
+
+  function panelRecurrentesVecino(p, miId, raiz) {
+    raiz.appendChild(el('h2', { text: 'Nueva visita recurrente' }));
+    raiz.appendChild(el('p', { class: 'proximo', text: 'Para personas que vienen seguido: empleada, jardinero, familiares. Tienen un QR permanente que solo funciona en los días y horarios que usted elija.' }));
+    var msg = el('p', { class: 'mensaje', role: 'status', hidden: 'hidden' });
+    var nombre = el('input', { type: 'text', id: 'r-nombre', autocomplete: 'off', maxlength: '80' });
+    var motivo = el('input', { type: 'text', id: 'r-motivo', autocomplete: 'off', maxlength: '60', placeholder: 'Ej. Empleada doméstica' });
+    var desde = el('input', { type: 'time', id: 'r-desde', value: '06:00' });
+    var hasta = el('input', { type: 'time', id: 'r-hasta', value: '18:00' });
+    var fDesde = el('input', { type: 'date', id: 'r-fdesde', value: hoyISO() });
+    var fHasta = el('input', { type: 'date', id: 'r-fhasta' });
+    var checks = [];
+    var dias = el('div', { class: 'dias' });
+    DIAS.forEach(function (d, i) {
+      var c = el('input', { type: 'checkbox', id: 'r-dia' + (i + 1), value: String(i + 1) });
+      checks.push(c);
+      dias.appendChild(el('label', { for: 'r-dia' + (i + 1) }, [c, el('span', { text: d })]));
+    });
+    var btn = el('button', { class: 'btn-primario', type: 'submit', text: 'Guardar visita recurrente' });
+    var form = el('form', { class: 'tarjeta', novalidate: 'novalidate' }, [
+      msg,
+      el('div', { class: 'grid-form' }, [
+        el('div', { class: 'campo' }, [el('label', { for: 'r-nombre', text: 'Nombre completo' }), nombre]),
+        el('div', { class: 'campo' }, [el('label', { for: 'r-motivo', text: 'Motivo (opcional)' }), motivo])
+      ]),
+      el('div', { class: 'campo' }, [el('label', { text: 'Días permitidos' }), dias]),
+      el('div', { class: 'grid-form' }, [
+        el('div', { class: 'campo' }, [el('label', { for: 'r-desde', text: 'Desde la hora' }), desde]),
+        el('div', { class: 'campo' }, [el('label', { for: 'r-hasta', text: 'Hasta la hora' }), hasta]),
+        el('div', { class: 'campo' }, [el('label', { for: 'r-fdesde', text: 'Vale desde el' }), fDesde]),
+        el('div', { class: 'campo' }, [el('label', { for: 'r-fhasta', text: 'Vale hasta el (opcional)' }), fHasta])
+      ]),
+      btn
+    ]);
+    raiz.appendChild(form);
+
+    function aviso(texto, clase) { msg.className = 'mensaje ' + clase; msg.textContent = texto; msg.hidden = false; }
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var n = nombre.value.trim();
+      var sel = checks.filter(function (c) { return c.checked; }).map(function (c) { return parseInt(c.value, 10); });
+      if (!nombreCompleto(n)) { aviso('Escriba el nombre completo de la persona (nombre y apellido).', 'error'); return; }
+      if (!sel.length) { aviso('Elija al menos un día.', 'error'); return; }
+      if (!desde.value || !hasta.value || hasta.value <= desde.value) { aviso('La hora final debe ser después de la hora inicial.', 'error'); return; }
+      if (!fDesde.value) { aviso('Elija desde qué fecha vale.', 'error'); return; }
+      if (fHasta.value && fHasta.value < fDesde.value) { aviso('La fecha final no puede ser antes de la inicial.', 'error'); return; }
+      btn.disabled = true; btn.textContent = 'Guardando…';
+      var ins = await sb.from('visitas_recurrentes').insert({
+        condominio_id: p.condominio_id,
+        casa_id: p.casa_id,
+        creado_por: miId,
+        nombre_visitante: n,
+        motivo: motivo.value.trim() || null,
+        dias_semana: sel,
+        hora_desde: desde.value,
+        hora_hasta: hasta.value,
+        fecha_desde: fDesde.value,
+        fecha_hasta: fHasta.value || null
+      });
+      btn.disabled = false; btn.textContent = 'Guardar visita recurrente';
+      if (ins.error) { aviso('No se pudo guardar. Intente de nuevo.', 'error'); return; }
+      aviso('Visita recurrente guardada. Abajo puede ver su QR.', 'ok');
+      nombre.value = ''; motivo.value = ''; fHasta.value = '';
+      checks.forEach(function (c) { c.checked = false; });
+      refrescar();
+    });
+
+    raiz.appendChild(el('h2', { text: 'Mis visitas recurrentes' }));
+    var lista = el('div');
+    raiz.appendChild(lista);
+
+    async function refrescar() {
+      var r = await sb.from('visitas_recurrentes').select(CAMPOS_REC).eq('casa_id', p.casa_id)
+        .order('creado_en', { ascending: false });
+      lista.textContent = '';
+      if (r.error) { lista.appendChild(el('p', { class: 'mensaje error', text: 'No se pudo cargar las visitas recurrentes.' })); return; }
+      if (!r.data.length) { lista.appendChild(el('p', { class: 'vacio', text: 'Todavía no tiene visitas recurrentes.' })); return; }
+      r.data.forEach(function (x) { lista.appendChild(tarjetaRec(x, { qr: true, gestionar: true, alCambiar: refrescar })); });
+    }
+    refrescar();
   }
 
   /* ---------- guardia ---------- */
@@ -1110,76 +1052,183 @@
   async function pedirPantalla() {
     try {
       if ('wakeLock' in navigator) bloqueoPantalla = await navigator.wakeLock.request('screen');
-    } catch (e) { /* no disponible: se ignora */ }
+    } catch (e) { /* no disponible */ }
   }
-
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden && alertasActivas) pedirPantalla();
   });
 
-  function vistaGuardia() {
-    $contenido.appendChild(el('h2', { text: 'Visitas de hoy y personas dentro' }));
-    var bEscanear = el('button', { class: 'btn-primario', type: 'button', text: 'Escanear QR de una visita' });
-    $contenido.appendChild(bEscanear);
-    var resultadoQR = el('div', { style: 'margin-top:16px' });
-    $contenido.appendChild(resultadoQR);
+  function bloqueEscaner(alCambiar) {
+    var video = el('video', { playsinline: 'playsinline' });
+    video.muted = true;
+    var visor = el('div', { class: 'visor', hidden: 'hidden' }, [video]);
+    var resultado = el('div', { role: 'status', hidden: 'hidden' });
+    var decision = el('div', { hidden: 'hidden' });
+    var bIng = el('button', { class: 'btn-primario', type: 'button', text: 'Escanear QR de una visita', style: 'min-height:60px;font-size:20px' });
+    var bCerrar = el('button', { class: 'btn-sec', type: 'button', text: 'Cerrar cámara', hidden: 'hidden', style: 'margin-top:10px' });
+    var caja = el('div', {}, [bIng, bCerrar, visor, decision, resultado]);
 
-    var inCasa = el('input', { type: 'search', id: 'g-casa', autocomplete: 'off', placeholder: 'Ej. P/14' });
-    var bLlamar = el('button', { class: 'btn-sec', type: 'button', text: 'Buscar' });
-    var resLlamar = el('div');
-    $contenido.appendChild(el('details', { class: 'tarjeta' }, [
-      el('summary', { text: 'Llamar a una casa (visita sin autorización)' }),
-      el('div', { class: 'barra-guardia' }, [
-        el('div', {}, [el('label', { for: 'g-casa', text: 'Casa' }), inCasa]),
-        bLlamar
-      ]),
-      resLlamar
-    ]));
-
-    async function buscarCasa() {
-      var codigo = inCasa.value.trim();
-      resLlamar.textContent = '';
-      if (!codigo) return;
-      var r = await sb.rpc('residentes_de_casa', { p_casa: codigo });
-      if (r.error) { resLlamar.appendChild(el('p', { class: 'mensaje error', text: 'No se pudo buscar. Intente de nuevo.' })); return; }
-      if (!r.data || !r.data.length) {
-        resLlamar.appendChild(el('p', { class: 'mensaje aviso', text: 'No hay residentes registrados en esa casa. Revise que el código de casa esté bien escrito.' }));
+    function mostrar(texto, ok) {
+      resultado.className = 'resultado ' + (ok ? 'ok' : 'error');
+      resultado.textContent = texto;
+      resultado.hidden = false;
+      if (navigator.vibrate) navigator.vibrate(ok ? 200 : [100, 60, 100]);
+    }
+    function cerrar() {
+      detenerCamara();
+      visor.hidden = true;
+      bCerrar.hidden = true;
+      video.srcObject = null;
+    }
+    function mostrarDecision(d, uuid, tipo) {
+      decision.textContent = '';
+      resultado.hidden = true;
+      var ok = !!d.valido, dentro = !!d.dentro;
+      var panel = el('div', { class: 'decision ' + (dentro ? 'dentro' : (ok ? 'ok' : 'no')), role: 'alert' });
+      panel.appendChild(el('p', { class: 'decision-titulo', text: dentro ? 'VISITA DENTRO' : (ok ? 'VISITA AUTORIZADA' : 'NO AUTORIZADA') }));
+      if (d.nombre) panel.appendChild(el('p', { class: 'decision-nombre', text: d.nombre }));
+      var lineas = [];
+      if (d.casa) lineas.push('Casa ' + d.casa);
+      if (dentro && d.ingreso) lineas.push('Entró a las ' + horaLinda(d.ingreso));
+      if (ok && d.detalle) lineas.push(d.detalle);
+      if (ok && d.horario) lineas.push(d.horario);
+      if (ok && d.valida_hasta) lineas.push('QR válido hasta ' + fechaHora(d.valida_hasta));
+      if (!ok && !dentro) lineas.push(d.motivo || 'QR no válido.');
+      lineas.forEach(function (t) { panel.appendChild(el('p', { class: 'decision-linea', text: t })); });
+      var botones = el('div', { class: 'decision-botones' });
+      var bNo = el('button', { class: 'btn-sec', type: 'button', text: ok || dentro ? 'Cancelar' : 'Cerrar' });
+      bNo.addEventListener('click', function () { decision.hidden = true; });
+      if (dentro) {
+        var bSalir = el('button', { class: 'btn-primario', type: 'button', text: 'Registrar salida', style: 'width:auto' });
+        bSalir.addEventListener('click', async function () {
+          bSalir.disabled = true; bNo.disabled = true;
+          var rs = await sb.rpc('registrar_salida', { p_qr: uuid });
+          decision.hidden = true;
+          if (rs.error) { mostrar(mensajeRpc(rs.error), false); return; }
+          mostrar('Salida registrada: ' + ((rs.data && rs.data.nombre) || d.nombre || ''), true);
+          if (alCambiar) alCambiar();
+        });
+        botones.appendChild(bSalir); botones.appendChild(bNo);
+      } else if (ok) {
+        var bDar = el('button', { class: 'btn-primario', type: 'button', text: 'Dar ingreso', style: 'width:auto', disabled: true });
+        var chk = el('input', { type: 'checkbox', id: 'confirma-nombre', style: 'width:24px;height:24px;margin:0' });
+        chk.addEventListener('change', function () { bDar.disabled = !chk.checked; });
+        panel.appendChild(el('label', { for: 'confirma-nombre', style: 'display:flex;align-items:center;justify-content:center;gap:10px;margin:16px 0 0;font-size:17px;font-weight:600;color:var(--tinta)' }, [
+          chk, el('span', { text: 'Le pregunté su nombre y coincide' })
+        ]));
+        bDar.addEventListener('click', async function () {
+          bDar.disabled = true; bNo.disabled = true;
+          var r = await sb.rpc(tipo === 'R' ? 'registrar_ingreso_recurrente' : 'registrar_ingreso_visita', { p_qr: uuid });
+          decision.hidden = true;
+          if (r.error) { mostrar(mensajeRpc(r.error), false); return; }
+          var x = r.data || {};
+          mostrar('Ingreso registrado: ' + (x.nombre || d.nombre || '') + (x.casa ? ' · Casa ' + x.casa : ''), true);
+          if (alCambiar) alCambiar();
+        });
+        botones.appendChild(bDar); botones.appendChild(bNo);
+      } else {
+        botones.appendChild(bNo);
+      }
+      panel.appendChild(botones);
+      decision.appendChild(panel);
+      decision.hidden = false;
+      if (navigator.vibrate) navigator.vibrate(ok ? 200 : [100, 60, 100]);
+    }
+    async function procesar(texto, modo) {
+      var m = /^CG-([VR])-([0-9a-fA-F-]{36})$/.exec(String(texto).trim());
+      if (!m) { mostrar('QR no reconocido. Debe ser un QR de ConduGuar.', false); return; }
+      var uuid = m[2].toLowerCase();
+      var q = await sb.rpc('consultar_qr', { p_qr: uuid });
+      if (q.error) { mostrar(mensajeRpc(q.error), false); return; }
+      mostrarDecision(q.data || {}, uuid, m[1].toUpperCase());
+    }
+    async function abrir(modo) {
+      cerrar();
+      resultado.hidden = true;
+      decision.hidden = true;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        mostrar('Este navegador no permite usar la cámara. Use los botones de la lista.', false);
         return;
       }
-      r.data.forEach(function (x) {
-        var tel = String(x.telefono || '').replace(/[^\d+]/g, '');
-        resLlamar.appendChild(el('div', { class: 'visita' }, [
-          el('div', { class: 'visita-cab' }, [
-            el('p', { class: 'visita-nombre', text: x.nombre }),
-            tel ? el('a', { class: 'enlace-boton', href: 'tel:' + tel, text: 'Llamar' }) : el('span', { class: 'estado', text: 'Sin teléfono registrado' })
-          ]),
-          tel ? el('p', { class: 'visita-datos', text: x.telefono }) : null
-        ]));
-      });
+      try {
+        camara.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+      } catch (e) {
+        mostrar('No se pudo abrir la cámara. Permita el acceso a la cámara o use los botones de la lista.', false);
+        return;
+      }
+      video.srcObject = camara.stream;
+      try { await video.play(); } catch (e) { /* se ignora */ }
+      visor.hidden = false;
+      bCerrar.hidden = false;
+      var detector = null;
+      if ('BarcodeDetector' in window) {
+        try { detector = new window.BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { detector = null; }
+      }
+      if (!detector) {
+        try { await cargarScript(URL_JSQR); } catch (e) { cerrar(); mostrar(e.message, false); return; }
+      }
+      var lienzo = document.createElement('canvas');
+      camara.activa = true;
+      var ciclo = async function () {
+        if (!camara.activa) return;
+        var texto = null;
+        try {
+          if (detector) {
+            var c = await detector.detect(video);
+            if (c.length) texto = c[0].rawValue;
+          } else if (video.videoWidth) {
+            var esc = Math.min(1, 640 / video.videoWidth);
+            lienzo.width = Math.round(video.videoWidth * esc);
+            lienzo.height = Math.round(video.videoHeight * esc);
+            var ctx = lienzo.getContext('2d', { willReadFrequently: true });
+            ctx.drawImage(video, 0, 0, lienzo.width, lienzo.height);
+            var im = ctx.getImageData(0, 0, lienzo.width, lienzo.height);
+            var res = window.jsQR(im.data, im.width, im.height);
+            if (res) texto = res.data;
+          }
+        } catch (e) { /* se reintenta */ }
+        if (texto) { cerrar(); await procesar(texto, modo); return; }
+        camara.temporizador = setTimeout(ciclo, 250);
+      };
+      ciclo();
     }
-    bLlamar.addEventListener('click', buscarCasa);
-    inCasa.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); buscarCasa(); } });
+    bIng.addEventListener('click', function () { abrir('ingreso'); });
+    bCerrar.addEventListener('click', cerrar);
+    return caja;
+  }
+
+  function vistaGuardia() {
+    var pV = el('div'), pR = el('div');
+    pestanas([{ titulo: 'Visitas', nodo: pV }, { titulo: 'Recurrentes', nodo: pR }], $contenido);
+    panelGuardiaVisitas(pV);
+    panelGuardiaRec(pR);
+  }
+
+  function panelGuardiaVisitas(raiz) {
+    raiz.appendChild(el('h2', { text: 'Visitas de hoy y personas dentro' }));
+    var cargarRef = function () { cargar(); };
+    raiz.appendChild(bloqueEscaner(cargarRef));
 
     var bAlertas = el('button', { class: 'btn-sec', type: 'button', text: 'Activar alertas' });
     var infoAlertas = el('p', { class: 'proximo',
-      text: 'Toque “Activar alertas” para que suene un aviso cuando llegue una visita nueva. Mantenga esta pantalla abierta.' });
-    $contenido.appendChild(el('div', { class: 'alertas-caja' }, [bAlertas, infoAlertas]));
+      text: 'Toque “Activar alertas” para que suene un aviso cuando se autorice una visita nueva. Mantenga esta pantalla abierta.' });
+    raiz.appendChild(el('div', { class: 'alertas-caja' }, [bAlertas, infoAlertas]));
 
     var textoBanner = el('span');
     var bOk = el('button', { type: 'button', text: 'Entendido' });
     var banner = el('div', { class: 'alerta', role: 'alert', hidden: 'hidden' }, [textoBanner, bOk]);
-    $contenido.appendChild(banner);
+    raiz.appendChild(banner);
 
     var buscar = el('input', { type: 'search', id: 'g-buscar', autocomplete: 'off' });
     var bAct = el('button', { class: 'btn-sec', type: 'button', text: 'Actualizar' });
-    $contenido.appendChild(el('div', { class: 'barra-guardia' }, [
-      el('div', {}, [el('label', { for: 'g-buscar', text: 'Buscar por placa, nombre o casa' }), buscar]),
+    raiz.appendChild(el('div', { class: 'barra-guardia' }, [
+      el('div', {}, [el('label', { for: 'g-buscar', text: 'Buscar por nombre o casa' }), buscar]),
       bAct
     ]));
     var resumen = el('p', { class: 'resumen' });
     var lista = el('div');
-    $contenido.appendChild(resumen);
-    $contenido.appendChild(lista);
+    raiz.appendChild(resumen);
+    raiz.appendChild(lista);
 
     var datos = [];
     var conocidas = null;
@@ -1195,7 +1244,6 @@
       bAlertas.disabled = true;
       infoAlertas.textContent = 'Sonará un aviso cuando llegue una visita nueva. Mantenga esta pantalla abierta, con el volumen alto.';
     });
-
     bOk.addEventListener('click', function () {
       sinReconocer = {};
       banner.hidden = true;
@@ -1205,11 +1253,10 @@
     function actualizarAviso(activas, hayNuevas) {
       if (!activas.length) { banner.hidden = true; document.title = TITULO_PAGINA; return; }
       var v = activas[0];
-      var casa = v.casas ? v.casas.codigo : '';
       textoBanner.textContent = (activas.length > 1 ? activas.length + ' visitas nuevas. Última: ' : 'Nueva visita: ') +
-        v.nombre_visita + ' · Casa ' + casa + (v.placa ? ' · ' + v.placa : '');
+        v.nombre_visitante + (v.casas ? ' · Casa ' + v.casas.numero : '');
       banner.hidden = false;
-      document.title = '(' + activas.length + ') Nueva visita · Garita';
+      document.title = '(' + activas.length + ') Nueva visita · ConduGuar';
       var ahora = Date.now();
       if (alertasActivas && (hayNuevas || ahora - ultimoSonido > 30000)) { sonar(); ultimoSonido = ahora; }
     }
@@ -1218,8 +1265,7 @@
       var q = buscar.value.trim().toLowerCase();
       var vistos = datos.filter(function (v) {
         if (!q) return true;
-        var texto = [v.nombre_visita, v.placa || '', v.casas ? v.casas.codigo : '', v.autorizado_nombre].join(' ').toLowerCase();
-        return texto.indexOf(q) !== -1;
+        return [v.nombre_visitante, v.casas ? v.casas.numero : ''].join(' ').toLowerCase().indexOf(q) !== -1;
       });
       lista.textContent = '';
       var pend = datos.filter(function (v) { return v.estado === 'autorizada'; }).length;
@@ -1227,26 +1273,30 @@
       resumen.textContent = 'Por ingresar: ' + pend + ' · Dentro: ' + dentro;
       if (!vistos.length) {
         lista.appendChild(el('p', { class: q ? 'mensaje aviso' : 'vacio',
-          text: q ? 'No hay ninguna autorización de hoy para esa búsqueda. No permita el ingreso hasta confirmar con el residente.'
-                  : 'No hay visitas autorizadas para hoy.' }));
+          text: q ? 'No hay ninguna autorización vigente para esa búsqueda. No permita el ingreso hasta confirmar con el residente.'
+                  : 'No hay visitas autorizadas en este momento.' }));
         return;
       }
       vistos.forEach(function (v) {
-        lista.appendChild(tarjetaVisita(v, { mostrarCasa: true, foto: true, ingreso: true, salida: true, alCambiar: cargar }));
+        lista.appendChild(tarjetaVisita(v, { mostrarCasa: true, ingreso: true, salida: true, alCambiar: cargar }));
       });
     }
 
     async function cargar() {
       var r = await sb.from('visitas').select(CAMPOS_VISITA)
-        .or('fecha_visita.eq.' + hoyISO() + ',estado.eq.ingresada')
-        .order('creado_en', { ascending: false });
+        .in('estado', ['autorizada', 'ingresada'])
+        .order('creado_en', { ascending: false })
+        .limit(300);
       if (r.error) {
         lista.textContent = '';
         lista.appendChild(el('p', { class: 'mensaje error', text: 'No se pudo cargar las visitas. Revise su conexión.' }));
         return;
       }
-      var prioridad = { ingresada: 0, autorizada: 1, salio: 2, cancelada: 3 };
-      datos = r.data.slice().sort(function (a, b) {
+      var ahora = new Date();
+      var prioridad = { ingresada: 0, autorizada: 1 };
+      datos = r.data.filter(function (v) {
+        return v.estado === 'ingresada' || new Date(v.valida_hasta) > ahora;
+      }).sort(function (a, b) {
         return (prioridad[a.estado] - prioridad[b.estado]) || (a.creado_en < b.creado_en ? 1 : -1);
       });
 
@@ -1263,147 +1313,287 @@
       pintar();
     }
 
-    async function mostrarResultadoQR(id) {
-      resultadoQR.textContent = '';
-      resultadoQR.appendChild(el('p', { class: 'proximo', text: 'Buscando autorización…' }));
-      var r = await sb.from('visitas').select(CAMPOS_VISITA).eq('id', id).maybeSingle();
-      resultadoQR.textContent = '';
-      var bCerrar = el('button', { class: 'btn-sec', type: 'button', text: 'Cerrar resultado' });
-      bCerrar.addEventListener('click', function () { resultadoQR.textContent = ''; });
-      if (r.error || !r.data) {
-        resultadoQR.appendChild(el('p', { class: 'mensaje error veredicto', text: 'QR NO VÁLIDO: no hay una autorización con ese código. No permita el ingreso hasta confirmar con el residente.' }));
-        resultadoQR.appendChild(bCerrar);
-        return;
-      }
-      var v = r.data, permitir = false, clase, texto;
-      if (v.estado === 'cancelada') { clase = 'error'; texto = 'CANCELADA: el residente canceló esta autorización. No permita el ingreso.'; }
-      else if (v.estado === 'ingresada') { clase = 'aviso'; texto = 'YA INGRESÓ a las ' + horaLinda(v.ingreso_en) + '. Si va de salida, registre la salida.'; }
-      else if (v.estado === 'salio') { clase = 'aviso'; texto = 'YA SALIÓ a las ' + horaLinda(v.salida_en) + '. Esta autorización ya fue usada.'; }
-      else if (v.fecha_visita !== hoyISO()) { clase = 'aviso'; texto = 'AUTORIZADA PARA OTRA FECHA: ' + fechaLinda(v.fecha_visita) + '. No corresponde a hoy.'; }
-      else { clase = 'ok'; texto = 'AUTORIZADA: puede ingresar. Verifique la foto y la placa.'; permitir = true; }
-      resultadoQR.appendChild(el('p', { class: 'mensaje ' + clase + ' veredicto', text: texto }));
-      resultadoQR.appendChild(tarjetaVisita(v, {
-        mostrarCasa: true, foto: true, ingreso: permitir, salida: true,
-        alCambiar: function () { resultadoQR.textContent = ''; cargar(); }
-      }));
-      resultadoQR.appendChild(bCerrar);
-    }
-
-    bEscanear.addEventListener('click', function () {
-      abrirEscaner(function (texto) {
-        var id = extraerId(texto);
-        if (!id) {
-          resultadoQR.textContent = '';
-          resultadoQR.appendChild(el('p', { class: 'mensaje error veredicto', text: 'Ese código QR no es de una visita de Garita.' }));
-        } else mostrarResultadoQR(id);
-      });
-    });
-
     buscar.addEventListener('input', pintar);
     bAct.addEventListener('click', cargar);
     cargar();
-    if (visitaDesdeEnlace) {
-      var idEnlace = extraerId(visitaDesdeEnlace);
-      visitaDesdeEnlace = null;
-      if (idEnlace) mostrarResultadoQR(idEnlace);
-    }
     temporizador = setInterval(function () { if (!document.hidden) cargar(); }, 15000);
 
     try {
       canal = sb.channel('visitas-garita')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'visitas' }, function () { cargar(); })
         .subscribe();
-    } catch (e) { /* si falla, queda la actualización cada 15 segundos */ }
+    } catch (e) { /* queda la actualización cada 15 segundos */ }
   }
 
-  /* ---------- administrador ---------- */
-  async function vistaAdmin(miId) {
-    var pR = el('div'), pV = el('div'), pU = el('div'), pC = el('div');
-    pestanas([{ titulo: 'Reportes', nodo: pR }, { titulo: 'Visitas', nodo: pV }, { titulo: 'Usuarios', nodo: pU }, { titulo: 'Códigos', nodo: pC }]);
-    await Promise.all([panelReportesAdmin(pR), panelVisitasAdmin(pV), panelUsuarios(pU, miId), panelCodigos(pC)]);
+  function panelGuardiaRec(raiz) {
+    raiz.appendChild(el('h2', { text: 'Visitas recurrentes' }));
+    raiz.appendChild(el('p', { class: 'proximo', text: 'Use estos botones si el QR de la persona no se puede escanear. El sistema valida el día, el horario y que no haya entrado ya hoy.' }));
+    var buscar = el('input', { type: 'search', id: 'gr-buscar', autocomplete: 'off' });
+    raiz.appendChild(el('div', { class: 'buscador' }, [el('label', { for: 'gr-buscar', text: 'Buscar por nombre o casa' }), buscar]));
+    var lista = el('div');
+    raiz.appendChild(lista);
+    var datos = [];
+
+    function pintar() {
+      var q = buscar.value.trim().toLowerCase();
+      lista.textContent = '';
+      var vistos = datos.filter(function (r) {
+        if (!q) return true;
+        return [r.nombre_visitante, r.casas ? r.casas.numero : '', r.motivo || ''].join(' ').toLowerCase().indexOf(q) !== -1;
+      });
+      if (!vistos.length) { lista.appendChild(el('p', { class: 'vacio', text: 'No hay visitas recurrentes para mostrar.' })); return; }
+      vistos.forEach(function (r) { lista.appendChild(tarjetaRec(r, { mostrarCasa: true, mostrarHoy: true, guardia: true })); });
+    }
+
+    async function cargar() {
+      var r = await sb.from('visitas_recurrentes').select(CAMPOS_REC).eq('activa', true).order('nombre_visitante');
+      if (r.error) { lista.appendChild(el('p', { class: 'mensaje error', text: 'No se pudo cargar la lista.' })); return; }
+      datos = r.data.slice().sort(function (a, b) { return (aplicaHoy(b) ? 1 : 0) - (aplicaHoy(a) ? 1 : 0); });
+      pintar();
+    }
+    buscar.addEventListener('input', pintar);
+    cargar();
   }
 
-  async function panelCodigos(raiz) {
-    raiz.appendChild(el('h2', { text: 'Códigos de casa' }));
+  /* ---------- administrador y superadministrador ---------- */
+  async function vistaAdmin(p, miId) {
+    var esSuper = p.rol === 'superadmin';
+    if (esSuper) $contenido.appendChild(el('img', { class: 'logo-completo', src: 'logo-completo.jpg', alt: 'ConduGuar · Control inteligente de acceso para condominios' }));
+    var ctx = { condominioId: p.condominio_id, nombre: p.condominios ? p.condominios.nombre : '' };
+    var zona = el('div');
+    var lista = [];
+    var selector = null;
+
+    function construir() {
+      zona.textContent = '';
+      var paneles = [];
+      var pCond = null;
+      if (esSuper) { pCond = el('div'); paneles.push({ titulo: 'Condominios', nodo: pCond }); }
+      if (ctx.condominioId) {
+        var pV = el('div'), pU = el('div'), pC = el('div');
+        paneles.push({ titulo: 'Casas y códigos', nodo: pC });
+        paneles.push({ titulo: 'Usuarios', nodo: pU });
+        paneles.push({ titulo: 'Visitas', nodo: pV });
+        panelCasas(pC, ctx);
+        panelUsuarios(pU, miId, ctx);
+        panelVisitasAdmin(pV, ctx);
+      }
+      pestanas(paneles, zona);
+      if (pCond) panelCondominios(pCond, lista, recargar);
+    }
+
+    async function recargar(idElegido) {
+      var r = await sb.from('condominios').select('id, nombre, activo').order('nombre');
+      lista = r.error ? [] : r.data;
+      if (idElegido) ctx.condominioId = idElegido;
+      if (!ctx.condominioId && lista.length) ctx.condominioId = lista[0].id;
+      selector.textContent = '';
+      lista.forEach(function (c) { selector.appendChild(el('option', { value: c.id, text: c.nombre })); });
+      if (ctx.condominioId) selector.value = ctx.condominioId;
+      construir();
+    }
+
+    if (esSuper) {
+      selector = el('select', { id: 'sel-condo' });
+      selector.addEventListener('change', function () { ctx.condominioId = selector.value; construir(); });
+      $contenido.appendChild(el('div', { class: 'buscador' }, [
+        el('label', { for: 'sel-condo', text: 'Condominio que está administrando' }), selector
+      ]));
+      $contenido.appendChild(zona);
+      await recargar(null);
+    } else {
+      $contenido.appendChild(zona);
+      construir();
+    }
+  }
+
+  async function panelCondominios(raiz, lista, alCambiar) {
+    raiz.appendChild(el('h2', { text: 'Condominios' }));
+    var msg = el('p', { class: 'mensaje', role: 'status', hidden: 'hidden' });
+    var nombre = el('input', { type: 'text', id: 'co-nombre', autocomplete: 'off', maxlength: '80' });
+    var btn = el('button', { class: 'btn-primario', type: 'submit', text: 'Crear condominio' });
+    var form = el('form', { class: 'tarjeta', novalidate: 'novalidate' }, [
+      msg,
+      el('div', { class: 'campo' }, [el('label', { for: 'co-nombre', text: 'Nombre del nuevo condominio' }), nombre]),
+      btn
+    ]);
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var n = nombre.value.trim();
+      if (n.length < 3) { msg.className = 'mensaje error'; msg.textContent = 'Escriba el nombre del condominio.'; msg.hidden = false; return; }
+      btn.disabled = true;
+      var r = await sb.from('condominios').insert({ nombre: n }).select('id').single();
+      btn.disabled = false;
+      if (r.error || !r.data) { msg.className = 'mensaje error'; msg.textContent = 'No se pudo crear el condominio.'; msg.hidden = false; return; }
+      alCambiar(r.data.id);
+    });
+    raiz.appendChild(form);
+    raiz.appendChild(el('p', { class: 'proximo', style: 'margin-top:12px',
+      text: 'Para dar de alta a un administrador: elija el condominio arriba, agregue sus casas, deje que esa persona cree su cuenta con el código de una casa y luego cambie su rol a Administrador en la pestaña Usuarios.' }));
+
+    raiz.appendChild(el('h2', { text: 'Lista' }));
+    if (!lista.length) { raiz.appendChild(el('p', { class: 'vacio', text: 'Todavía no hay condominios.' })); return; }
+    lista.forEach(function (c) {
+      var estado = el('span', { class: 'estado', role: 'status' });
+      var bAct = el('button', { class: 'btn-sec', type: 'button', text: c.activo ? 'Desactivar' : 'Activar' });
+      bAct.addEventListener('click', async function () {
+        if (c.activo && !window.confirm('Al desactivar ' + c.nombre + ' sus vecinos no podrán registrarse con código. ¿Continuar?')) return;
+        bAct.disabled = true;
+        var r = await sb.from('condominios').update({ activo: !c.activo }).eq('id', c.id).select('id');
+        if (r.error || !r.data || !r.data.length) { bAct.disabled = false; estado.className = 'estado error'; estado.textContent = 'No se pudo cambiar.'; }
+        else alCambiar(null);
+      });
+      raiz.appendChild(el('div', { class: 'visita' }, [
+        el('div', { class: 'visita-cab' }, [
+          el('p', { class: 'visita-nombre', text: c.nombre }),
+          el('span', { class: 'insignia ' + (c.activo ? 'autorizada' : 'cancelada'), text: c.activo ? 'Activo' : 'Inactivo' })
+        ]),
+        el('div', { class: 'visita-acciones' }, [bAct, estado])
+      ]));
+    });
+  }
+
+  async function panelVisitasAdmin(raiz, ctx) {
+    raiz.appendChild(el('h2', { text: 'Visitas recientes' }));
+    var lista = el('div');
+    raiz.appendChild(lista);
+    var r = await sb.from('visitas').select(CAMPOS_VISITA).eq('condominio_id', ctx.condominioId)
+      .order('creado_en', { ascending: false }).limit(50);
+    if (r.error) lista.appendChild(el('p', { class: 'mensaje error', text: 'No se pudo cargar las visitas.' }));
+    else if (!r.data.length) lista.appendChild(el('p', { class: 'vacio', text: 'Todavía no hay visitas registradas.' }));
+    else r.data.forEach(function (v) { lista.appendChild(tarjetaVisita(v, { mostrarCasa: true })); });
+  }
+
+  async function panelCasas(raiz, ctx) {
+    raiz.appendChild(el('h2', { text: 'Casas y códigos' }));
     raiz.appendChild(el('p', { class: 'proximo',
-      text: 'Cada casa tiene un código para que su familia cree su cuenta. Compártalo solo con los residentes de esa casa. Si un código se filtra, genere uno nuevo.' }));
+      text: 'Cada casa tiene un código para que su familia cree su cuenta (hasta 5 cuentas por casa). Compártalo solo con los residentes de esa casa. Si un código se filtra, genere uno nuevo.' }));
+
+    var msg = el('p', { class: 'mensaje', role: 'status', hidden: 'hidden' });
+    var area = el('textarea', { id: 'cs-nuevas', rows: '4', placeholder: 'Una casa por línea, por ejemplo:\nP/14\nP/15\nQ/2' });
+    var bAgregar = el('button', { class: 'btn-primario', type: 'submit', text: 'Agregar casas y generar códigos' });
+    var formAgregar = el('form', { class: 'tarjeta', novalidate: 'novalidate' }, [
+      msg,
+      el('div', { class: 'campo' }, [el('label', { for: 'cs-nuevas', text: 'Agregar casas' }), area]),
+      bAgregar
+    ]);
+    raiz.appendChild(formAgregar);
 
     var bCsv = el('button', { class: 'btn-sec', type: 'button', text: 'Descargar lista (CSV)' });
     var buscador = el('input', { id: 'cod-buscar', type: 'search', autocomplete: 'off' });
     raiz.appendChild(el('div', { class: 'barra-guardia' }, [
-      el('div', {}, [el('label', { for: 'cod-buscar', text: 'Buscar casa (ej. P/14)' }), buscador]),
+      el('div', {}, [el('label', { for: 'cod-buscar', text: 'Buscar casa' }), buscador]),
       bCsv
     ]));
     var lista = el('div');
     raiz.appendChild(lista);
     var datos = [];
 
+    function aviso(texto, clase) { msg.className = 'mensaje ' + clase; msg.textContent = texto; msg.hidden = false; }
+
+    function enlaceApp() { return window.location.origin + window.location.pathname; }
     function textoMensaje(casa, codigo) {
-      return 'Hola, este es el código de su casa ' + casa + ' para la app Garita del condominio: ' + codigo +
-        '\n\nEntre a https://layone1.github.io/garita/ , toque “Crear cuenta nueva” y escriba su nombre, su correo, una contraseña y este código. ' +
+      return 'Hola, este es el código de su casa ' + casa + ' para la app ConduGuar' + (ctx.nombre ? ' de ' + ctx.nombre : '') + ': ' + codigo +
+        '\n\nEntre a ' + enlaceApp() + ' , toque “Crear cuenta nueva” y escriba su nombre, su correo, una contraseña y este código. ' +
         'El código es solo para su casa: no lo comparta.';
     }
 
-    function tarjetaCodigo(c) {
-      var casa = c.casas ? c.casas.codigo : '';
-      var msg = textoMensaje(casa, c.codigo);
+    function tarjetaCasa(c) {
       var estado = el('span', { class: 'estado', role: 'status' });
+      var acciones = el('div', { class: 'visita-acciones' });
+      var nodos = [el('div', { class: 'visita-cab' }, [
+        el('p', { class: 'visita-nombre', text: 'Casa ' + c.numero }),
+        el('span', { class: 'insignia', text: c.cuentas + ' de ' + c.max_cuentas + ' cuentas' })
+      ])];
 
-      var bCopiar = el('button', { class: 'btn-sec', type: 'button', text: 'Copiar mensaje' });
-      bCopiar.addEventListener('click', async function () {
-        try {
-          await navigator.clipboard.writeText(msg);
-          estado.className = 'estado ok'; estado.textContent = 'Copiado.';
-        } catch (e) {
-          window.prompt('Copie el mensaje:', msg);
-        }
-      });
+      async function guardarCodigo(boton) {
+        boton.disabled = true;
+        var r = await sb.from('codigos_casa').upsert({ casa_id: c.id, codigo: genCodigo() }, { onConflict: 'casa_id' });
+        if (r.error) { boton.disabled = false; estado.className = 'estado error'; estado.textContent = 'No se pudo generar el código.'; }
+        else cargar();
+      }
 
-      var enlaceWa = el('a', { class: 'enlace-boton', href: 'https://wa.me/?text=' + encodeURIComponent(msg), target: '_blank', rel: 'noopener', text: 'WhatsApp' });
-
-      var bNuevo = el('button', { class: 'btn-peligro', type: 'button', text: 'Nuevo código' });
-      bNuevo.addEventListener('click', async function () {
-        if (!window.confirm('¿Generar un código nuevo para la casa ' + casa + '? El anterior dejará de funcionar para cuentas nuevas.')) return;
-        bNuevo.disabled = true;
-        var r = await sb.rpc('regenerar_codigo', { p_casa: c.casa_id });
-        if (r.error) {
-          bNuevo.disabled = false;
-          estado.className = 'estado error'; estado.textContent = 'No se pudo generar el código.';
-        } else cargar();
-      });
-
-      return el('div', { class: 'visita' }, [
-        el('div', { class: 'visita-cab' }, [
-          el('p', { class: 'visita-nombre', text: 'Casa ' + casa }),
-          el('span', { class: 'insignia', text: c.usos + ' de ' + c.max_usos + ' usos' })
-        ]),
-        el('p', { class: 'codigo', text: c.codigo }),
-        el('div', { class: 'visita-acciones' }, [bCopiar, enlaceWa, bNuevo, estado])
-      ]);
+      if (c.codigo) {
+        var msgTxt = textoMensaje(c.numero, c.codigo);
+        nodos.push(el('p', { class: 'codigo', text: c.codigo }));
+        var bCopiar = el('button', { class: 'btn-sec', type: 'button', text: 'Copiar mensaje' });
+        bCopiar.addEventListener('click', async function () {
+          try { await navigator.clipboard.writeText(msgTxt); estado.className = 'estado ok'; estado.textContent = 'Copiado.'; }
+          catch (e) { window.prompt('Copie el mensaje:', msgTxt); }
+        });
+        var enlaceWa = el('a', { class: 'enlace-boton', href: 'https://wa.me/?text=' + encodeURIComponent(msgTxt), target: '_blank', rel: 'noopener', text: 'WhatsApp' });
+        var bNuevo = el('button', { class: 'btn-peligro', type: 'button', text: 'Nuevo código' });
+        bNuevo.addEventListener('click', function () {
+          if (!window.confirm('¿Generar un código nuevo para la casa ' + c.numero + '? El anterior dejará de funcionar para cuentas nuevas.')) return;
+          guardarCodigo(bNuevo);
+        });
+        acciones.appendChild(bCopiar); acciones.appendChild(enlaceWa); acciones.appendChild(bNuevo);
+      } else {
+        nodos.push(el('p', { class: 'visita-datos', text: 'Esta casa todavía no tiene código.' }));
+        var bGen = el('button', { class: 'btn-primario', type: 'button', text: 'Generar código', style: 'width:auto' });
+        bGen.addEventListener('click', function () { guardarCodigo(bGen); });
+        acciones.appendChild(bGen);
+      }
+      acciones.appendChild(estado);
+      nodos.push(acciones);
+      return el('div', { class: 'visita' }, nodos);
     }
 
     function pintar() {
       var q = buscador.value.trim().toLowerCase();
       lista.textContent = '';
-      var vistos = datos.filter(function (c) { return !q || (c.casas && c.casas.codigo.toLowerCase().indexOf(q) !== -1); });
-      if (!vistos.length) { lista.appendChild(el('p', { class: 'vacio', text: 'No hay códigos para mostrar.' })); return; }
-      vistos.forEach(function (c) { lista.appendChild(tarjetaCodigo(c)); });
+      var vistos = datos.filter(function (c) { return !q || c.numero.toLowerCase().indexOf(q) !== -1; });
+      if (!vistos.length) { lista.appendChild(el('p', { class: 'vacio', text: datos.length ? 'No hay casas con ese nombre.' : 'Todavía no hay casas. Agréguelas arriba.' })); return; }
+      vistos.forEach(function (c) { lista.appendChild(tarjetaCasa(c)); });
     }
 
     async function cargar() {
-      var r = await sb.from('codigos_casa').select('id, casa_id, codigo, usos, max_usos, casas(codigo)').eq('activo', true);
-      if (r.error) {
+      var rc = await sb.from('casas').select('id, numero, max_cuentas, codigos_casa(codigo)').eq('condominio_id', ctx.condominioId);
+      var rp = await sb.from('perfiles').select('casa_id').eq('condominio_id', ctx.condominioId).not('casa_id', 'is', null);
+      if (rc.error || rp.error) {
         lista.textContent = '';
-        lista.appendChild(el('p', { class: 'mensaje error', text: 'No se pudo cargar los códigos.' }));
+        lista.appendChild(el('p', { class: 'mensaje error', text: 'No se pudo cargar las casas.' }));
         return;
       }
-      datos = r.data.filter(function (c) { return c.casas; }).sort(function (a, b) { return compararCasas(a.casas, b.casas); });
+      var cuentas = {};
+      rp.data.forEach(function (x) { cuentas[x.casa_id] = (cuentas[x.casa_id] || 0) + 1; });
+      datos = rc.data.map(function (c) {
+        var cc = c.codigos_casa;
+        var codigo = Array.isArray(cc) ? (cc[0] && cc[0].codigo) : (cc && cc.codigo);
+        return { id: c.id, numero: c.numero, max_cuentas: c.max_cuentas, codigo: codigo || null, cuentas: cuentas[c.id] || 0 };
+      }).sort(comparaCasas);
       pintar();
     }
 
+    formAgregar.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var unicas = [];
+      area.value.split('\n').map(function (l) { return l.trim(); }).filter(Boolean).forEach(function (l) {
+        if (unicas.indexOf(l) === -1) unicas.push(l);
+      });
+      var existentes = {};
+      datos.forEach(function (c) { existentes[c.numero.toLowerCase()] = true; });
+      var nuevas = unicas.filter(function (n) { return !existentes[n.toLowerCase()]; });
+      if (!unicas.length) { aviso('Escriba al menos una casa.', 'error'); return; }
+      if (!nuevas.length) { aviso('Esas casas ya existen.', 'aviso'); return; }
+      bAgregar.disabled = true; bAgregar.textContent = 'Agregando…';
+      var ins = await sb.from('casas').insert(nuevas.map(function (n) { return { condominio_id: ctx.condominioId, numero: n }; })).select('id, numero');
+      if (ins.error || !ins.data) {
+        bAgregar.disabled = false; bAgregar.textContent = 'Agregar casas y generar códigos';
+        aviso('No se pudieron agregar las casas. Revise la lista e intente de nuevo.', 'error');
+        return;
+      }
+      var ic = await sb.from('codigos_casa').insert(ins.data.map(function (c) { return { casa_id: c.id, codigo: genCodigo() }; }));
+      bAgregar.disabled = false; bAgregar.textContent = 'Agregar casas y generar códigos';
+      if (ic.error) aviso('Se agregaron ' + ins.data.length + ' casas, pero no se pudieron crear los códigos. Use “Generar código” en cada casa.', 'aviso');
+      else aviso('Se agregaron ' + ins.data.length + ' casas con su código.' + (unicas.length > nuevas.length ? ' Las ya existentes se omitieron.' : ''), 'ok');
+      area.value = '';
+      cargar();
+    });
+
     bCsv.addEventListener('click', function () {
       var filas = ['Casa,Codigo'];
-      datos.forEach(function (c) { filas.push(c.casas.codigo + ',' + c.codigo); });
+      datos.forEach(function (c) { filas.push('"' + c.numero.replace(/"/g, '""') + '",' + (c.codigo || '')); });
       var blob = new Blob(['\ufeff' + filas.join('\r\n')], { type: 'text/csv;charset=utf-8' });
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
@@ -1416,76 +1606,23 @@
     await cargar();
   }
 
-  async function panelReportesAdmin(raiz) {
-    var titulo = el('h2', { text: 'Reportes de convivencia' });
-    raiz.appendChild(titulo);
-    var filtro = el('select', { id: 'rep-filtro' }, [
-      el('option', { value: 'pendientes', text: 'Pendientes (nuevos y en revisión)' }),
-      el('option', { value: 'todos', text: 'Todos' }),
-      el('option', { value: 'cerrados', text: 'Atendidos y descartados' })
-    ]);
-    raiz.appendChild(el('div', { class: 'buscador' }, [el('label', { for: 'rep-filtro', text: 'Mostrar' }), filtro]));
-    var lista = el('div');
-    raiz.appendChild(lista);
-    var datos = [];
-
-    function pintar() {
-      var f = filtro.value;
-      var vistos = datos.filter(function (r) {
-        if (f === 'todos') return true;
-        var abierto = r.estado === 'nuevo' || r.estado === 'en_revision';
-        return f === 'pendientes' ? abierto : !abierto;
-      });
-      lista.textContent = '';
-      if (!vistos.length) { lista.appendChild(el('p', { class: 'vacio', text: 'No hay reportes en esta lista.' })); return; }
-      vistos.forEach(function (r) { lista.appendChild(tarjetaReporte(r, true, cargar)); });
-    }
-
-    async function cargar() {
-      var r = await sb.from('reportes').select(CAMPOS_REPORTE).order('creado_en', { ascending: false }).limit(100);
-      if (r.error) {
-        lista.textContent = '';
-        lista.appendChild(el('p', { class: 'mensaje error', text: 'No se pudo cargar los reportes.' }));
-        return;
-      }
-      datos = r.data;
-      var nuevos = datos.filter(function (x) { return x.estado === 'nuevo'; }).length;
-      titulo.textContent = 'Reportes de convivencia' + (nuevos ? ' · ' + nuevos + (nuevos === 1 ? ' nuevo' : ' nuevos') : '');
-      pintar();
-    }
-
-    filtro.addEventListener('change', pintar);
-    await cargar();
-  }
-
-  async function panelVisitasAdmin(raiz) {
-    raiz.appendChild(el('h2', { text: 'Visitas recientes' }));
-    var listaV = el('div');
-    raiz.appendChild(listaV);
-    var rv = await sb.from('visitas').select(CAMPOS_VISITA).order('creado_en', { ascending: false }).limit(50);
-    if (rv.error) listaV.appendChild(el('p', { class: 'mensaje error', text: 'No se pudo cargar las visitas.' }));
-    else if (!rv.data.length) listaV.appendChild(el('p', { class: 'vacio', text: 'Todavía no hay visitas registradas.' }));
-    else rv.data.forEach(function (v) { listaV.appendChild(tarjetaVisita(v, { mostrarCasa: true, foto: true })); });
-  }
-
-  async function panelUsuarios(raiz, miId) {
+  async function panelUsuarios(raiz, miId, ctx) {
     raiz.appendChild(el('h2', { text: 'Usuarios' }));
     raiz.appendChild(el('p', { class: 'proximo',
-      text: 'Los usuarios nuevos se crean en Supabase (Authentication → Users). Aparecen aquí con su correo como nombre: cámbielo y asigne rol y casa.' }));
+      text: 'Los vecinos crean su cuenta con el código de su casa. Para nombrar a un guardia: que cree su cuenta con cualquier código, y aquí cambie su rol a Guardia y deje “Sin casa”.' }));
 
     var filtroU = el('input', { id: 'filtro', type: 'search', autocomplete: 'off' });
     raiz.appendChild(el('div', { class: 'buscador' }, [el('label', { for: 'filtro', text: 'Buscar por nombre' }), filtroU]));
-
-    var lista = el('div', { id: 'lista-usuarios' });
+    var lista = el('div');
     raiz.appendChild(lista);
 
-    var rc = await sb.from('casas').select('id, codigo');
-    var rp = await sb.from('perfiles').select('id, nombre, rol, activo, casa_id, telefono').order('nombre');
+    var rc = await sb.from('casas').select('id, numero').eq('condominio_id', ctx.condominioId);
+    var rp = await sb.from('perfiles').select('id, nombre, rol, casa_id').eq('condominio_id', ctx.condominioId).order('nombre');
     if (rc.error || rp.error) {
       lista.appendChild(el('p', { class: 'mensaje error', text: 'No se pudo cargar la lista de usuarios. Intente de nuevo.' }));
       return;
     }
-    var casas = rc.data.slice().sort(compararCasas);
+    var casas = rc.data.slice().sort(comparaCasas);
     var filas = rp.data.map(function (p) { return { perfil: p, nodo: filaUsuario(p, casas, miId) }; });
     filas.forEach(function (f) { lista.appendChild(f.nodo); });
     if (!filas.length) lista.appendChild(el('p', { class: 'vacio', text: 'No hay usuarios todavía.' }));
@@ -1499,83 +1636,74 @@
   function filaUsuario(p, casas, miId) {
     var esYo = p.id === miId;
     var id = 'u-' + p.id;
-
     var nombre = el('input', { type: 'text', id: id + '-n', value: p.nombre });
-
     var rol = el('select', { id: id + '-r' });
-    ['residente', 'guardia', 'admin'].forEach(function (r) {
-      rol.appendChild(el('option', { value: r, text: NOMBRE_ROL[r], selected: p.rol === r }));
-    });
+    ['vecino', 'guardia', 'admin'].forEach(function (r) { rol.appendChild(el('option', { value: r, text: NOMBRE_ROL[r] })); });
     rol.value = p.rol;
     if (esYo) rol.disabled = true;
-
     var casa = el('select', { id: id + '-c' });
     casa.appendChild(el('option', { value: '', text: 'Sin casa' }));
-    casas.forEach(function (c) { casa.appendChild(el('option', { value: c.id, text: c.codigo })); });
+    casas.forEach(function (c) { casa.appendChild(el('option', { value: c.id, text: c.numero })); });
     casa.value = p.casa_id || '';
-
-    var tel = el('input', { type: 'text', id: id + '-t', value: p.telefono || '', inputmode: 'tel', maxlength: '20' });
-    var activo = el('input', { type: 'checkbox', id: id + '-a', checked: p.activo });
-    if (esYo) activo.disabled = true;
 
     var estado = el('span', { class: 'estado', role: 'status' });
     var guardar = el('button', { class: 'btn-sec', type: 'button', text: 'Guardar cambios' });
+    var quitar = el('button', { class: 'btn-peligro', type: 'button', text: 'Quitar acceso' });
+    if (esYo) quitar.hidden = true;
+    var nodo;
 
     guardar.addEventListener('click', async function () {
-      var nuevoNombre = nombre.value.trim();
-      if (!nuevoNombre) { estado.className = 'estado error'; estado.textContent = 'El nombre no puede quedar vacío.'; return; }
+      var n = nombre.value.trim();
+      if (!n) { estado.className = 'estado error'; estado.textContent = 'El nombre no puede quedar vacío.'; return; }
       guardar.disabled = true;
-      estado.className = 'estado';
-      estado.textContent = 'Guardando…';
-      var cambios = { nombre: nuevoNombre, casa_id: casa.value || null, telefono: tel.value.trim() || null };
-      if (!esYo) { cambios.rol = rol.value; cambios.activo = activo.checked; }
+      estado.className = 'estado'; estado.textContent = 'Guardando…';
+      var cambios = { nombre: n, casa_id: casa.value || null };
+      if (!esYo) cambios.rol = rol.value;
       var r = await sb.from('perfiles').update(cambios).eq('id', p.id).select('id');
       guardar.disabled = false;
-      if (r.error || !r.data || !r.data.length) {
-        estado.className = 'estado error';
-        estado.textContent = 'No se pudo guardar. Intente de nuevo.';
-      } else {
-        p.nombre = nuevoNombre;
-        estado.className = 'estado ok';
-        estado.textContent = 'Guardado.';
-      }
+      if (r.error || !r.data || !r.data.length) { estado.className = 'estado error'; estado.textContent = 'No se pudo guardar. Intente de nuevo.'; }
+      else { p.nombre = n; estado.className = 'estado ok'; estado.textContent = 'Guardado.'; }
     });
 
-    var pie = el('div', { class: 'fila-pie' }, [
-      el('label', { for: id + '-a' }, [activo, el('span', { text: 'Usuario activo' })]),
-      guardar,
-      estado
-    ]);
+    quitar.addEventListener('click', async function () {
+      if (!window.confirm('¿Quitar el acceso de ' + p.nombre + '? Ya no podrá usar la app hasta registrarse de nuevo con un código.')) return;
+      quitar.disabled = true;
+      var r = await sb.from('perfiles').delete().eq('id', p.id).select('id');
+      if (r.error || !r.data || !r.data.length) { quitar.disabled = false; estado.className = 'estado error'; estado.textContent = 'No se pudo quitar el acceso.'; }
+      else { nodo.hidden = true; }
+    });
 
-    return el('div', { class: 'usuario' }, [
+    nodo = el('div', { class: 'usuario' }, [
       el('div', {}, [el('label', { for: id + '-n', text: 'Nombre' }), nombre]),
       el('div', {}, [el('label', { for: id + '-r', text: 'Rol' }), rol]),
       el('div', {}, [el('label', { for: id + '-c', text: 'Casa' }), casa]),
-      el('div', {}, [el('label', { for: id + '-t', text: 'Teléfono' }), tel]),
-      pie
+      el('div', { class: 'fila-pie' }, [guardar, quitar, estado])
     ]);
+    return nodo;
   }
 
-  /* ---------- instalación como app ---------- */
+  /* ---------- instalar como app ---------- */
   var eventoInstalar = null;
-  var botonesInstalar = [document.getElementById('btn-instalar'), document.getElementById('btn-instalar-login')];
-  function mostrarInstalar(ver) { botonesInstalar.forEach(function (b) { b.hidden = !ver; }); }
-  async function instalar() {
-    if (!eventoInstalar) return;
-    eventoInstalar.prompt();
-    try { await eventoInstalar.userChoice; } catch (err) {}
-    eventoInstalar = null;
-    mostrarInstalar(false);
+  function botonesInstalar(visible) {
+    Array.prototype.forEach.call(document.querySelectorAll('.btn-instalar'), function (b) { b.hidden = !visible; });
   }
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     eventoInstalar = e;
-    mostrarInstalar(true);
+    botonesInstalar(true);
   });
-  botonesInstalar.forEach(function (b) { b.addEventListener('click', instalar); });
-  window.addEventListener('appinstalled', function () { mostrarInstalar(false); });
+  window.addEventListener('appinstalled', function () { eventoInstalar = null; botonesInstalar(false); });
+  Array.prototype.forEach.call(document.querySelectorAll('.btn-instalar'), function (b) {
+    b.addEventListener('click', async function () {
+      if (!eventoInstalar) return;
+      eventoInstalar.prompt();
+      try { await eventoInstalar.userChoice; } catch (e) { /* se ignora */ }
+      eventoInstalar = null;
+      botonesInstalar(false);
+    });
+  });
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').catch(function () {});
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }
 
   iniciar();
