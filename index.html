@@ -125,8 +125,20 @@
   .instalar-caja button { width: auto; flex: none; padding: 0 16px; }
   .barra-botones { display: flex; align-items: center; gap: 8px; flex: none; }
   .logo-login { display: block; width: 96px; height: 96px; margin: 0 0 12px; }
-  .logo-barra { width: 36px; height: 36px; flex: none; }
-  .logo-completo { display: block; width: 100%; max-width: 380px; height: auto; margin: 4px auto 20px; background: #ffffff; border-radius: 18px; border: 1px solid var(--linea); }
+  .logo-barra { width: 36px; height: 36px; flex: none; object-fit: contain; }
+  .logo-condo { width: 56px; height: 56px; object-fit: contain; border: 1px solid var(--linea); border-radius: 10px; background: #fff; flex: none; }
+  .tablero { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0 20px; }
+  .baldosa { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 6px; text-align: left; background: var(--primario); color: #fff; border-radius: 18px; padding: 18px 16px; min-height: 120px; }
+  .baldosa:hover { background: var(--primario-oscuro); }
+  .baldosa-icono { display: flex; margin-bottom: 4px; }
+  .baldosa-icono svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .baldosa-titulo { font-size: 20px; font-weight: 700; line-height: 1.2; }
+  .baldosa-sub { font-size: 14px; font-weight: 500; opacity: .95; }
+  @media (prefers-color-scheme: dark) { .baldosa { color: #08111f; } }
+  .opciones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .opcion { min-height: 56px; padding: 0 8px; font-size: 15px; background: var(--superficie); }
+  .opcion:hover { border-color: var(--primario); }
+  .fila-logo { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
   @media (max-width: 480px) { .barra-botones .btn-instalar { display: none !important; } }
   .principal { max-width: 860px; margin: 0 auto; padding: 20px 16px 48px; }
   h1 { font-size: 24px; margin: 0 0 4px; letter-spacing: -0.01em; }
@@ -305,7 +317,7 @@
   var NOMBRE_ROL = { vecino: 'Vecino', guardia: 'Guardia', admin: 'Administrador', superadmin: 'Superadministrador' };
   var NOMBRE_ESTADO = { autorizada: 'Autorizada', ingresada: 'Dentro', finalizada: 'Salió', cancelada: 'Cancelada', vencida: 'Vencida' };
   var DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
-  var CAMPOS_VISITA = 'id, nombre_visitante, estado, qr_token, valida_hasta, hora_ingreso, hora_salida, recurrente_id, creado_en, casas(numero)';
+  var CAMPOS_VISITA = 'id, nombre_visitante, estado, qr_token, valida_hasta, hora_ingreso, hora_salida, recurrente_id, creado_en, categoria, subtipo, casas(numero)';
   var CAMPOS_REC = 'id, nombre_visitante, motivo, dias_semana, hora_desde, hora_hasta, fecha_desde, fecha_hasta, activa, qr_token, casas(numero)';
   var URL_QR = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
   var URL_JSQR = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
@@ -320,6 +332,8 @@
   var $btnEntrar = document.getElementById('btn-entrar');
   var temporizador = null;
   var miCondominio = '';
+  var miLogo = '';
+  var $logoBarra = document.querySelector('.logo-barra');
   var TITULO_PAGINA = document.title;
   var mensajeInicial = null;
 
@@ -410,8 +424,9 @@
     var m = err && err.message ? String(err.message) : '';
     return m || 'No se pudo completar la operación.';
   }
-  function tituloBarra(nombreCondo) {
+  function tituloBarra(nombreCondo, logo) {
     $titulo.textContent = 'ConduGuar' + (nombreCondo ? ' · ' + nombreCondo : '');
+    if ($logoBarra) $logoBarra.src = logo || 'logo-app.png';
   }
 
   function pestanas(paneles, destino) {
@@ -466,9 +481,17 @@
         var im = new Image();
         im.onload = function () { ok(im); };
         im.onerror = fallo;
-        im.src = 'logo-app.png';
+        im.src = miLogo || 'logo-app.png';
       });
-      x.drawImage(logo, 34, 21, 88, 88);
+      if (miLogo) {
+        x.fillStyle = '#ffffff'; x.fillRect(28, 15, 100, 100);
+        var esc = Math.min(88 / logo.width, 88 / logo.height);
+        var lw = logo.width * esc, lh = logo.height * esc;
+        x.drawImage(logo, 34 + (88 - lw) / 2, 21 + (88 - lh) / 2, lw, lh);
+        x.fillStyle = '#0f4aa8';
+      } else {
+        x.drawImage(logo, 34, 21, 88, 88);
+      }
     } catch (e) { /* sin logo */ }
     x.textAlign = 'center';
     x.fillStyle = '#ffffff';
@@ -661,12 +684,45 @@
     $contenido.appendChild(form);
   }
 
+  function vistaCambiarClave(usuario) {
+    $contenido.appendChild(el('h1', { text: 'Crea tu nueva contraseña' }));
+    $contenido.appendChild(el('p', { class: 'proximo', text: 'Entraste con una contraseña temporal. Crea una nueva para continuar.' }));
+    var msg = el('p', { class: 'mensaje error', role: 'alert', hidden: 'hidden' });
+    var n1 = el('input', { type: 'password', id: 'nc-1', autocomplete: 'new-password' });
+    var n2 = el('input', { type: 'password', id: 'nc-2', autocomplete: 'new-password' });
+    var btn = el('button', { class: 'btn-primario', type: 'submit', text: 'Guardar contraseña' });
+    var form = el('form', { class: 'tarjeta', novalidate: 'novalidate' }, [
+      msg,
+      el('div', { class: 'campo' }, [el('label', { for: 'nc-1', text: 'Nueva contraseña (mínimo 8 caracteres)' }), n1]),
+      el('div', { class: 'campo' }, [el('label', { for: 'nc-2', text: 'Repítela' }), n2]),
+      btn
+    ]);
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (n1.value.length < 8) { msg.textContent = 'Debe tener al menos 8 caracteres.'; msg.hidden = false; return; }
+      if (n1.value !== n2.value) { msg.textContent = 'Las contraseñas no coinciden.'; msg.hidden = false; return; }
+      btn.disabled = true;
+      var r = await sb.auth.updateUser({ password: n1.value });
+      if (r.error) { btn.disabled = false; msg.textContent = 'No se pudo guardar. Use una contraseña distinta de la temporal.'; msg.hidden = false; return; }
+      var rr = await sb.rpc('clave_cambiada');
+      if (rr.error) { btn.disabled = false; msg.textContent = 'No se pudo completar el cambio. Intente de nuevo.'; msg.hidden = false; return; }
+      await cargarPerfil(usuario);
+    });
+    $contenido.appendChild(form);
+  }
+
   async function cargarPerfil(usuario) {
     detenerTemporizador();
     var r = await sb.from('perfiles')
-      .select('nombre, rol, condominio_id, casa_id, casas(numero), condominios(nombre)')
+      .select('nombre, rol, condominio_id, casa_id, debe_cambiar_clave, casas(numero), condominios(nombre, logo)')
       .eq('id', usuario.id)
       .maybeSingle();
+    if (r.error) {
+      r = await sb.from('perfiles')
+        .select('nombre, rol, condominio_id, casa_id, debe_cambiar_clave, casas(numero), condominios(nombre)')
+        .eq('id', usuario.id)
+        .maybeSingle();
+    }
 
     if (r.error) {
       await sb.auth.signOut();
@@ -680,10 +736,17 @@
       mostrarApp();
       return;
     }
+    if (r.data.debe_cambiar_clave) {
+      tituloBarra('');
+      vistaCambiarClave(usuario);
+      mostrarApp();
+      return;
+    }
     var p = r.data;
     var nombreCondo = p.condominios ? p.condominios.nombre : '';
     miCondominio = nombreCondo;
-    tituloBarra(nombreCondo);
+    miLogo = (p.condominios && p.condominios.logo) || '';
+    tituloBarra(nombreCondo, miLogo);
 
     $contenido.appendChild(el('h1', { text: 'Hola, ' + p.nombre }));
     var datos = el('div', { class: 'datos' }, [
@@ -715,10 +778,89 @@
     } else if (alCambiar) alCambiar();
   }
 
+  var contadorForm = 0;
+  var NOMBRE_TIPO = { carro: 'Carro', moto: 'Moto', peatonal: 'Peatonal' };
+  var NOMBRE_CATEGORIA = { visita: 'Visita', pedido: 'Pedido', transporte: 'Transporte', mensajeria: 'Mensajería', servicio: 'Servicio técnico', proveedor: 'Proveedor' };
+  var CATEGORIAS = [
+    { clave: 'pedido', titulo: 'Pedidos a domicilio', opciones: ['Comida', 'Farmacia', 'Gas'] },
+    { clave: 'transporte', titulo: 'Transporte', opciones: ['Uber', 'Taxi', 'Grúa'] },
+    { clave: 'mensajeria', titulo: 'Mensajería y paquetería', opciones: ['Paquetes', 'Documentos', 'Correspondencia'] },
+    { clave: 'servicio', titulo: 'Servicios técnicos y mantenimiento', opciones: ['Técnico', 'Plomero', 'Electricista', 'Jardinero', 'Pintor', 'Servifiestas', 'Otros'] }
+  ];
+  function etiquetaCategoria(v) {
+    if (!v || !v.categoria || v.categoria === 'visita') return '';
+    return (NOMBRE_CATEGORIA[v.categoria] || 'Servicio') + (v.subtipo ? ' · ' + v.subtipo : '');
+  }
+
+  function formIngreso(nombreInicial, alConfirmar, alCancelar) {
+    contadorForm++;
+    var id = 'fi' + contadorForm;
+    var msg = el('p', { class: 'mensaje error', role: 'alert', hidden: 'hidden' });
+    var nombre = el('input', { type: 'text', id: id + '-n', autocomplete: 'off', maxlength: '80', value: nombreInicial || '' });
+    var dpi = el('input', { type: 'text', id: id + '-d', autocomplete: 'off', inputmode: 'numeric', maxlength: '20' });
+    var placa = el('input', { type: 'text', id: id + '-p', autocomplete: 'off', autocapitalize: 'characters', maxlength: '12' });
+    var marca = el('input', { type: 'text', id: id + '-m', autocomplete: 'off', maxlength: '30' });
+    var color = el('input', { type: 'text', id: id + '-c', autocomplete: 'off', maxlength: '30' });
+    var veh = el('div', { hidden: 'hidden' }, [
+      el('div', { class: 'campo' }, [el('label', { for: id + '-p', text: 'Placa' }), placa]),
+      el('div', { class: 'grid-form' }, [
+        el('div', { class: 'campo' }, [el('label', { for: id + '-m', text: 'Marca' }), marca]),
+        el('div', { class: 'campo' }, [el('label', { for: id + '-c', text: 'Color' }), color])
+      ])
+    ]);
+    var radios = [];
+    var grupo = el('div', { class: 'dias', role: 'radiogroup' });
+    [['carro', 'Carro'], ['moto', 'Moto'], ['peatonal', 'Peatonal']].forEach(function (t, i) {
+      var r = el('input', { type: 'radio', name: id + '-t', id: id + '-t' + i, value: t[0] });
+      radios.push(r);
+      r.addEventListener('change', function () {
+        veh.hidden = !radios.some(function (x) { return x.checked && x.value !== 'peatonal'; });
+      });
+      grupo.appendChild(el('label', { for: id + '-t' + i }, [r, el('span', { text: t[1] })]));
+    });
+    var bOk = el('button', { class: 'btn-primario', type: 'button', text: 'Dar ingreso', style: 'width:auto' });
+    var bNo = el('button', { class: 'btn-sec', type: 'button', text: 'Cancelar' });
+    function error(t) { msg.textContent = t; msg.hidden = false; }
+    bOk.addEventListener('click', async function () {
+      var n = nombre.value.trim();
+      var d = dpi.value.replace(/\s+/g, '');
+      var t = radios.filter(function (x) { return x.checked; })[0];
+      if (n.length < 3) { error('Escriba el nombre completo de la persona.'); return; }
+      if (d.length < 5 || !/^[0-9A-Za-z-]+$/.test(d)) { error('Escriba el número de DPI.'); return; }
+      if (!t) { error('Elija cómo ingresa: carro, moto o peatonal.'); return; }
+      var pl = placa.value.trim().toUpperCase();
+      if (t.value !== 'peatonal' && pl.length < 3) { error('Escriba la placa del vehículo.'); return; }
+      msg.hidden = true;
+      bOk.disabled = true; bNo.disabled = true;
+      var fallo = await alConfirmar({ nombre: n, dpi: d, tipo: t.value, placa: t.value === 'peatonal' ? '' : pl, marca: t.value === 'peatonal' ? '' : marca.value.trim(), color: t.value === 'peatonal' ? '' : color.value.trim() });
+      if (fallo) { bOk.disabled = false; bNo.disabled = false; error(fallo); }
+    });
+    bNo.addEventListener('click', function () { if (alCancelar) alCancelar(); });
+    return el('div', { class: 'tarjeta', style: 'margin-top:12px; text-align:left' }, [
+      el('p', { class: 'visita-nombre', text: 'Registrar visita', style: 'margin:0 0 12px' }),
+      msg,
+      el('div', { class: 'campo' }, [el('label', { for: id + '-n', text: 'Nombre completo' }), nombre]),
+      el('div', { class: 'campo' }, [el('label', { for: id + '-d', text: 'DPI' }), dpi]),
+      el('div', { class: 'campo' }, [el('label', { text: 'Ingresa en' }), grupo]),
+      veh,
+      el('div', { class: 'visita-acciones' }, [bOk, bNo])
+    ]);
+  }
+
+  async function ingresarConDatos(rpcIngreso, uuid, datos) {
+    var r = await sb.rpc(rpcIngreso, { p_qr: uuid });
+    if (r.error) return { error: mensajeRpc(r.error) };
+    var g = await sb.rpc('guardar_datos_ingreso', { p_qr: uuid, p_nombre: datos.nombre, p_dpi: datos.dpi, p_tipo: datos.tipo, p_placa: datos.placa || null, p_marca: datos.marca || null, p_color: datos.color || null });
+    return {
+      data: r.data,
+      aviso: g.error ? 'El ingreso quedó registrado, pero no se pudieron guardar el DPI y los datos. Avise al administrador.' : null
+    };
+  }
+
   function tarjetaVisita(v, op) {
     var ef = estadoEfectivo(v);
     var etiqueta = el('span', { class: 'insignia ' + ef, text: NOMBRE_ESTADO[ef] || ef });
-    var l1 = [op.mostrarCasa && v.casas ? 'Casa ' + v.casas.numero : '', v.recurrente_id ? 'Recurrente' : ''].filter(Boolean).join(' · ');
+    var l1 = [op.mostrarCasa && v.casas ? 'Casa ' + v.casas.numero : '', v.recurrente_id ? 'Recurrente' : '', etiquetaCategoria(v)].filter(Boolean).join(' · ');
     var l2 = '';
     if (ef === 'autorizada') l2 = 'QR válido hasta ' + fechaHora(v.valida_hasta);
     else if (ef === 'vencida') l2 = 'Venció el ' + fechaHora(v.valida_hasta);
@@ -740,7 +882,7 @@
       bWa.addEventListener('click', function () {
         var casa = v.casas ? v.casas.numero : '';
         compartirPase({
-          qr: 'CG-V-' + v.qr_token, condominio: miCondominio, titulo: 'PASE DE VISITA', nombre: v.nombre_visitante,
+          qr: 'CG-V-' + v.qr_token, condominio: miCondominio, titulo: (v.categoria && v.categoria !== 'visita') ? 'PASE DE ' + (NOMBRE_CATEGORIA[v.categoria] || 'SERVICIO').toUpperCase() : 'PASE DE VISITA', nombre: v.nombre_visitante,
           lineas: [casa ? 'Casa ' + casa : '', 'Válido hasta ' + fechaHora(v.valida_hasta), 'Sirve una sola vez'].filter(Boolean)
         }, 'Hola, le comparto su pase de visita para ' + (miCondominio || 'el condominio') + (casa ? ', casa ' + casa : '') +
           '. Presente el código QR de la imagen al guardia. Sirve una sola vez y es válido hasta ' + fechaHora(v.valida_hasta) + '.', estado);
@@ -748,10 +890,18 @@
       acciones.appendChild(bWa);
       if (op.abrir === v.id) setTimeout(function () { bQr.click(); }, 0);
     }
+    var zonaIng = el('div');
     if (op.ingreso && ef === 'autorizada') {
-      var bIng = el('button', { class: 'btn-primario', type: 'button', text: 'Registrar ingreso', style: 'width:auto' });
+      var bIng = el('button', { class: 'btn-primario', type: 'button', text: 'Registrar visita', style: 'width:auto' });
       bIng.addEventListener('click', function () {
-        accionRpc(bIng, estado, 'registrar_ingreso_visita', v.qr_token, 'No se pudo registrar.', op.alCambiar);
+        if (zonaIng.firstChild) { zonaIng.textContent = ''; return; }
+        zonaIng.appendChild(formIngreso(v.nombre_visitante, async function (datos) {
+          var x = await ingresarConDatos('registrar_ingreso_visita', v.qr_token, datos);
+          if (x.error) return x.error;
+          if (x.aviso) window.alert(x.aviso);
+          if (op.alCambiar) op.alCambiar();
+          return null;
+        }, function () { zonaIng.textContent = ''; }));
       });
       acciones.appendChild(bIng);
     }
@@ -783,6 +933,7 @@
       el('p', { class: 'visita-datos', text: l1 }),
       el('p', { class: 'visita-datos', text: l2 }),
       acciones.children.length ? acciones : null,
+      zonaIng,
       zonaQr
     ]);
   }
@@ -824,13 +975,20 @@
       });
       acciones.appendChild(bWaR);
     }
+    var zonaIng = el('div');
     if (op.guardia && r.activa) {
-      var bIng = el('button', { class: 'btn-primario', type: 'button', text: 'Registrar ingreso', style: 'width:auto' });
+      var bIng = el('button', { class: 'btn-primario', type: 'button', text: 'Registrar visita', style: 'width:auto' });
       bIng.addEventListener('click', function () {
-        accionRpc(bIng, estado, 'registrar_ingreso_recurrente', r.qr_token, 'No se pudo registrar.', function () {
-          estado.className = 'estado ok'; estado.textContent = 'Ingreso registrado.'; bIng.disabled = false;
+        if (zonaIng.firstChild) { zonaIng.textContent = ''; return; }
+        zonaIng.appendChild(formIngreso(r.nombre_visitante, async function (datos) {
+          var x = await ingresarConDatos('registrar_ingreso_recurrente', r.qr_token, datos);
+          if (x.error) return x.error;
+          if (x.aviso) window.alert(x.aviso);
+          estado.className = 'estado ok'; estado.textContent = 'Ingreso registrado.';
+          zonaIng.textContent = '';
           if (op.alCambiar) op.alCambiar();
-        });
+          return null;
+        }, function () { zonaIng.textContent = ''; }));
       });
       var bSal = el('button', { class: 'btn-sec', type: 'button', text: 'Registrar salida' });
       bSal.addEventListener('click', function () {
@@ -873,6 +1031,7 @@
       el('p', { class: 'visita-datos', text: l2 }),
       el('p', { class: 'visita-datos', text: l3 }),
       acciones.children.length ? acciones : null,
+      zonaIng,
       zonaQr
     ]);
   }
@@ -884,10 +1043,201 @@
         text: 'Aún no tiene una casa asignada. Pida a la administración que la asigne para poder autorizar visitas.' }));
       return;
     }
-    var pV = el('div'), pR = el('div');
-    pestanas([{ titulo: 'Visitas', nodo: pV }, { titulo: 'Recurrentes', nodo: pR }], $contenido);
+    var pV = el('div'), pR = el('div'), pPv = el('div'), pP = el('div');
+    tablero([
+      { titulo: 'Visitas', sub: 'Familiares e invitados', icono: 'visitas', nodo: pV },
+      { titulo: 'Recurrentes', sub: 'Personal frecuente', icono: 'recurrentes', nodo: pR },
+      { titulo: 'Proveedores', sub: 'Empresas y compañías', icono: 'proveedores', nodo: pPv },
+      { titulo: 'Pedidos y servicios', sub: 'Entregas, mensajería y servicios', icono: 'pedidos', nodo: pP }
+    ], $contenido);
     panelVisitasVecino(p, miId, pV);
     panelRecurrentesVecino(p, miId, pR);
+    panelProveedoresVecino(p, miId, pPv);
+    panelPedidosVecino(p, miId, pP);
+  }
+
+  var ICONOS = {
+    visitas: '<circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0-3-3.85"/>',
+    recurrentes: '<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>',
+    proveedores: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-4h4v4"/>',
+    pedidos: '<path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>'
+  };
+  function iconoSvg(nombre) {
+    var span = el('span', { class: 'baldosa-icono', 'aria-hidden': 'true' });
+    span.innerHTML = '<svg viewBox="0 0 24 24" focusable="false">' + (ICONOS[nombre] || '') + '</svg>';
+    return span;
+  }
+
+  function tablero(paneles, destino) {
+    var grid = el('div', { class: 'tablero' });
+    var volver = el('button', { class: 'btn-sec', type: 'button', text: '← Volver al panel', hidden: 'hidden' });
+    function mostrar(i) {
+      grid.hidden = i >= 0;
+      volver.hidden = i < 0;
+      paneles.forEach(function (p, j) { p.nodo.hidden = j !== i; });
+      window.scrollTo(0, 0);
+    }
+    paneles.forEach(function (p, i) {
+      var b = el('button', { class: 'baldosa', type: 'button' }, [
+        iconoSvg(p.icono),
+        el('span', { class: 'baldosa-titulo', text: p.titulo }),
+        el('span', { class: 'baldosa-sub', text: p.sub })
+      ]);
+      b.addEventListener('click', function () { mostrar(i); });
+      grid.appendChild(b);
+    });
+    volver.addEventListener('click', function () { mostrar(-1); });
+    destino.appendChild(el('p', { class: 'proximo', text: 'Panel principal del residente' }));
+    destino.appendChild(grid);
+    destino.appendChild(volver);
+    paneles.forEach(function (p) { destino.appendChild(p.nodo); });
+    mostrar(-1);
+  }
+
+  function panelProveedoresVecino(p, miId, raiz) {
+    raiz.appendChild(el('h2', { text: 'Autorizar un proveedor' }));
+    raiz.appendChild(el('p', { class: 'proximo', text: 'Para empresas y compañías que vienen a su casa: internet, cable, gas, mantenimiento. Escriba la empresa y el nombre del técnico.' }));
+    var msg = el('p', { class: 'mensaje', role: 'status', hidden: 'hidden' });
+    var empresa = el('input', { type: 'text', id: 'pv-empresa', autocomplete: 'off', maxlength: '80' });
+    var tecnico = el('input', { type: 'text', id: 'pv-tecnico', autocomplete: 'off', maxlength: '80' });
+    var vig = el('select', { id: 'pv-vig' }, [
+      el('option', { value: '2', text: 'Próximas 2 horas' }),
+      el('option', { value: '6', text: 'Próximas 6 horas' }),
+      el('option', { value: '12', text: 'Próximas 12 horas' }),
+      el('option', { value: '24', text: 'Próximas 24 horas' }),
+      el('option', { value: '72', text: 'Próximos 3 días' })
+    ]);
+    vig.value = '6';
+    var btn = el('button', { class: 'btn-primario', type: 'submit', text: 'Autorizar proveedor' });
+    var form = el('form', { class: 'tarjeta', novalidate: 'novalidate' }, [
+      msg,
+      el('div', { class: 'grid-form' }, [
+        el('div', { class: 'campo' }, [el('label', { for: 'pv-empresa', text: 'Nombre de la empresa' }), empresa]),
+        el('div', { class: 'campo' }, [el('label', { for: 'pv-tecnico', text: 'Nombre del técnico' }), tecnico])
+      ]),
+      el('div', { class: 'campo' }, [el('label', { for: 'pv-vig', text: 'El QR sirve durante' }), vig]),
+      btn
+    ]);
+    raiz.appendChild(form);
+    function aviso(texto, clase) { msg.className = 'mensaje ' + clase; msg.textContent = texto; msg.hidden = false; }
+
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var emp = empresa.value.trim(), tec = tecnico.value.trim();
+      if (emp.length < 2) { aviso('Escriba el nombre de la empresa.', 'error'); return; }
+      if (!nombreCompleto(tec)) { aviso('Escriba el nombre completo del técnico (nombre y apellido).', 'error'); return; }
+      btn.disabled = true; btn.textContent = 'Guardando…';
+      var ins = await sb.from('visitas').insert({
+        condominio_id: p.condominio_id,
+        casa_id: p.casa_id,
+        creado_por: miId,
+        nombre_visitante: tec,
+        categoria: 'proveedor',
+        subtipo: emp,
+        valida_hasta: new Date(Date.now() + parseInt(vig.value, 10) * 3600000).toISOString()
+      }).select('id').single();
+      btn.disabled = false; btn.textContent = 'Autorizar proveedor';
+      if (ins.error || !ins.data) { aviso('No se pudo guardar la autorización. Intente de nuevo.', 'error'); return; }
+      aviso('Proveedor autorizado. Abajo está su QR.', 'ok');
+      empresa.value = ''; tecnico.value = ''; vig.value = '6';
+      refrescar(ins.data.id);
+    });
+
+    raiz.appendChild(el('h2', { text: 'Proveedores de mi casa' }));
+    var lista = el('div');
+    raiz.appendChild(lista);
+
+    async function refrescar(abrirId) {
+      var r = await sb.from('visitas').select(CAMPOS_VISITA).eq('casa_id', p.casa_id).eq('categoria', 'proveedor')
+        .order('creado_en', { ascending: false }).limit(30);
+      lista.textContent = '';
+      if (r.error) { lista.appendChild(el('p', { class: 'mensaje error', text: 'No se pudo cargar la lista.' })); return; }
+      if (!r.data.length) { lista.appendChild(el('p', { class: 'vacio', text: 'Todavía no ha autorizado proveedores.' })); return; }
+      r.data.forEach(function (v) {
+        lista.appendChild(tarjetaVisita(v, { qr: true, cancelar: true, abrir: abrirId, alCambiar: refrescar }));
+      });
+    }
+    refrescar();
+  }
+
+  function panelPedidosVecino(p, miId, raiz) {
+    raiz.appendChild(el('h2', { text: 'Pedidos y servicios' }));
+    raiz.appendChild(el('p', { class: 'proximo', text: 'Seleccione qué tipo de ingreso desea autorizar. Cada uno genera su propio QR.' }));
+    var zonaForm = el('div');
+    raiz.appendChild(zonaForm);
+
+    function abrirForm(cat, opcion) {
+      zonaForm.textContent = '';
+      var msg = el('p', { class: 'mensaje', role: 'status', hidden: 'hidden' });
+      var nombre = el('input', { type: 'text', id: 'pd-nombre', autocomplete: 'off', maxlength: '80' });
+      var vig = el('select', { id: 'pd-vig' }, [
+        el('option', { value: '2', text: 'Próximas 2 horas' }),
+        el('option', { value: '6', text: 'Próximas 6 horas' }),
+        el('option', { value: '12', text: 'Próximas 12 horas' }),
+        el('option', { value: '24', text: 'Próximas 24 horas' })
+      ]);
+      vig.value = '6';
+      var bOk = el('button', { class: 'btn-primario', type: 'submit', text: 'Autorizar ' + opcion, style: 'width:auto' });
+      var bNo = el('button', { class: 'btn-sec', type: 'button', text: 'Cancelar' });
+      bNo.addEventListener('click', function () { zonaForm.textContent = ''; });
+      var form = el('form', { class: 'tarjeta', novalidate: 'novalidate', style: 'margin-bottom:16px' }, [
+        el('p', { class: 'visita-nombre', text: cat.titulo + ' · ' + opcion, style: 'margin:0 0 12px' }),
+        msg,
+        el('div', { class: 'campo' }, [el('label', { for: 'pd-nombre', text: 'Nombre del repartidor o empresa (opcional)' }), nombre]),
+        el('div', { class: 'campo' }, [el('label', { for: 'pd-vig', text: 'El QR sirve durante' }), vig]),
+        el('div', { class: 'visita-acciones' }, [bOk, bNo])
+      ]);
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        bOk.disabled = true;
+        var ins = await sb.from('visitas').insert({
+          condominio_id: p.condominio_id,
+          casa_id: p.casa_id,
+          creado_por: miId,
+          nombre_visitante: nombre.value.trim() || opcion,
+          categoria: cat.clave,
+          subtipo: opcion,
+          valida_hasta: new Date(Date.now() + parseInt(vig.value, 10) * 3600000).toISOString()
+        }).select('id').single();
+        if (ins.error || !ins.data) {
+          bOk.disabled = false;
+          msg.className = 'mensaje error'; msg.textContent = 'No se pudo guardar la autorización. Intente de nuevo.'; msg.hidden = false;
+          return;
+        }
+        zonaForm.textContent = '';
+        zonaForm.appendChild(el('p', { class: 'mensaje ok', text: 'Autorizado: ' + opcion + '. Abajo está su QR.' }));
+        refrescar(ins.data.id);
+      });
+      zonaForm.appendChild(form);
+      window.scrollTo(0, 0);
+    }
+
+    CATEGORIAS.forEach(function (cat, i) {
+      raiz.appendChild(el('h2', { text: (i + 1) + '. ' + cat.titulo }));
+      var g = el('div', { class: 'opciones' });
+      cat.opciones.forEach(function (o) {
+        var b = el('button', { class: 'btn-sec opcion', type: 'button', text: o });
+        b.addEventListener('click', function () { abrirForm(cat, o); });
+        g.appendChild(b);
+      });
+      raiz.appendChild(g);
+    });
+
+    raiz.appendChild(el('h2', { text: 'Pedidos y servicios de mi casa' }));
+    var lista = el('div');
+    raiz.appendChild(lista);
+
+    async function refrescar(abrirId) {
+      var r = await sb.from('visitas').select(CAMPOS_VISITA).eq('casa_id', p.casa_id).in('categoria', ['pedido', 'transporte', 'mensajeria', 'servicio'])
+        .order('creado_en', { ascending: false }).limit(30);
+      lista.textContent = '';
+      if (r.error) { lista.appendChild(el('p', { class: 'mensaje error', text: 'No se pudo cargar la lista.' })); return; }
+      if (!r.data.length) { lista.appendChild(el('p', { class: 'vacio', text: 'Todavía no ha autorizado pedidos ni servicios.' })); return; }
+      r.data.forEach(function (v) {
+        lista.appendChild(tarjetaVisita(v, { qr: true, cancelar: true, abrir: abrirId, alCambiar: refrescar }));
+      });
+    }
+    refrescar();
   }
 
   function panelVisitasVecino(p, miId, raiz) {
@@ -938,7 +1288,7 @@
     raiz.appendChild(lista);
 
     async function refrescar(abrirId) {
-      var r = await sb.from('visitas').select(CAMPOS_VISITA).eq('casa_id', p.casa_id)
+      var r = await sb.from('visitas').select(CAMPOS_VISITA).eq('casa_id', p.casa_id).eq('categoria', 'visita')
         .order('creado_en', { ascending: false }).limit(30);
       lista.textContent = '';
       if (r.error) { lista.appendChild(el('p', { class: 'mensaje error', text: 'No se pudo cargar las visitas.' })); return; }
@@ -1100,6 +1450,7 @@
       if (d.nombre) panel.appendChild(el('p', { class: 'decision-nombre', text: d.nombre }));
       var lineas = [];
       if (d.casa) lineas.push('Casa ' + d.casa);
+      if (etiquetaCategoria(d)) lineas.push(etiquetaCategoria(d));
       if (dentro && d.ingreso) lineas.push('Entró a las ' + horaLinda(d.ingreso));
       if (ok && d.detalle) lineas.push(d.detalle);
       if (ok && d.horario) lineas.push(d.horario);
@@ -1121,22 +1472,16 @@
         });
         botones.appendChild(bSalir); botones.appendChild(bNo);
       } else if (ok) {
-        var bDar = el('button', { class: 'btn-primario', type: 'button', text: 'Dar ingreso', style: 'width:auto', disabled: true });
-        var chk = el('input', { type: 'checkbox', id: 'confirma-nombre', style: 'width:24px;height:24px;margin:0' });
-        chk.addEventListener('change', function () { bDar.disabled = !chk.checked; });
-        panel.appendChild(el('label', { for: 'confirma-nombre', style: 'display:flex;align-items:center;justify-content:center;gap:10px;margin:16px 0 0;font-size:17px;font-weight:600;color:var(--tinta)' }, [
-          chk, el('span', { text: 'Le pregunté su nombre y coincide' })
-        ]));
-        bDar.addEventListener('click', async function () {
-          bDar.disabled = true; bNo.disabled = true;
-          var r = await sb.rpc(tipo === 'R' ? 'registrar_ingreso_recurrente' : 'registrar_ingreso_visita', { p_qr: uuid });
+        var rpcIng = tipo === 'R' ? 'registrar_ingreso_recurrente' : 'registrar_ingreso_visita';
+        panel.appendChild(formIngreso(d.nombre, async function (datos) {
+          var x = await ingresarConDatos(rpcIng, uuid, datos);
+          if (x.error) return x.error;
           decision.hidden = true;
-          if (r.error) { mostrar(mensajeRpc(r.error), false); return; }
-          var x = r.data || {};
-          mostrar('Ingreso registrado: ' + (x.nombre || d.nombre || '') + (x.casa ? ' · Casa ' + x.casa : ''), true);
+          var y = x.data || {};
+          mostrar('Ingreso registrado: ' + (datos.nombre || '') + (y.casa ? ' · Casa ' + y.casa : '') + (x.aviso ? '. ' + x.aviso : ''), !x.aviso);
           if (alCambiar) alCambiar();
-        });
-        botones.appendChild(bDar); botones.appendChild(bNo);
+          return null;
+        }, function () { decision.hidden = true; }));
       } else {
         botones.appendChild(bNo);
       }
@@ -1151,7 +1496,14 @@
       var uuid = m[2].toLowerCase();
       var q = await sb.rpc('consultar_qr', { p_qr: uuid });
       if (q.error) { mostrar(mensajeRpc(q.error), false); return; }
-      mostrarDecision(q.data || {}, uuid, m[1].toUpperCase());
+      var info = q.data || {};
+      if (m[1].toUpperCase() === 'V') {
+        try {
+          var cx = await sb.from('visitas').select('categoria, subtipo').eq('qr_token', uuid).maybeSingle();
+          if (cx.data) { info.categoria = cx.data.categoria; info.subtipo = cx.data.subtipo; }
+        } catch (e) { /* se muestra sin categoría */ }
+      }
+      mostrarDecision(info, uuid, m[1].toUpperCase());
     }
     async function abrir(modo) {
       cerrar();
@@ -1369,8 +1721,7 @@
   /* ---------- administrador y superadministrador ---------- */
   async function vistaAdmin(p, miId) {
     var esSuper = p.rol === 'superadmin';
-    if (esSuper) $contenido.appendChild(el('img', { class: 'logo-completo', src: 'logo-completo.jpg', alt: 'ConduGuar · Control inteligente de acceso para condominios' }));
-    var ctx = { condominioId: p.condominio_id, nombre: p.condominios ? p.condominios.nombre : '' };
+    var ctx = { condominioId: p.condominio_id, nombre: p.condominios ? p.condominios.nombre : '', esSuper: esSuper };
     var zona = el('div');
     var lista = [];
     var selector = null;
@@ -1394,7 +1745,8 @@
     }
 
     async function recargar(idElegido) {
-      var r = await sb.from('condominios').select('id, nombre, activo').order('nombre');
+      var r = await sb.from('condominios').select('id, nombre, activo, logo').order('nombre');
+      if (r.error) r = await sb.from('condominios').select('id, nombre, activo').order('nombre');
       lista = r.error ? [] : r.data;
       if (idElegido) ctx.condominioId = idElegido;
       if (!ctx.condominioId && lista.length) ctx.condominioId = lista[0].id;
@@ -1416,6 +1768,30 @@
       $contenido.appendChild(zona);
       construir();
     }
+  }
+
+  function procesarLogo(archivo) {
+    return new Promise(function (ok, fallo) {
+      var lector = new FileReader();
+      lector.onerror = function () { fallo(new Error('No se pudo leer la imagen.')); };
+      lector.onload = function () {
+        var im = new Image();
+        im.onerror = function () { fallo(new Error('El archivo no es una imagen válida.')); };
+        im.onload = function () {
+          var esc = Math.min(1, 256 / Math.max(im.width, im.height));
+          var c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(im.width * esc));
+          c.height = Math.max(1, Math.round(im.height * esc));
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+          var d = c.toDataURL('image/png');
+          if (d.length > 180000) d = c.toDataURL('image/webp', 0.85);
+          if (d.length > 250000) { fallo(new Error('El logo pesa demasiado. Use una imagen más simple.')); return; }
+          ok(d);
+        };
+        im.src = lector.result;
+      };
+      lector.readAsDataURL(archivo);
+    });
   }
 
   async function panelCondominios(raiz, lista, alCambiar) {
@@ -1444,6 +1820,9 @@
 
     raiz.appendChild(el('h2', { text: 'Lista' }));
     if (!lista.length) { raiz.appendChild(el('p', { class: 'vacio', text: 'Todavía no hay condominios.' })); return; }
+    var uso = {};
+    var ru = await sb.rpc('resumen_condominios');
+    if (!ru.error && Array.isArray(ru.data)) ru.data.forEach(function (u) { uso[u.cid] = u; });
     lista.forEach(function (c) {
       var estado = el('span', { class: 'estado', role: 'status' });
       var bAct = el('button', { class: 'btn-sec', type: 'button', text: c.activo ? 'Desactivar' : 'Activar' });
@@ -1454,18 +1833,57 @@
         if (r.error || !r.data || !r.data.length) { bAct.disabled = false; estado.className = 'estado error'; estado.textContent = 'No se pudo cambiar.'; }
         else alCambiar(null);
       });
+      var u = uso[c.id];
+      var lineasUso = [];
+      if (u) {
+        lineasUso.push(el('p', { class: 'visita-datos', text: 'Casas: ' + u.ncasas + ' · Vecinos: ' + u.nvecinos + ' · Guardias: ' + u.nguardias + ' · Administradores: ' + u.nadmins }));
+        lineasUso.push(el('p', { class: 'visita-datos', text: 'Visitas este mes: ' + u.visitas_mes + ' · Última visita: ' + (u.ultima_visita ? fechaHora(u.ultima_visita) : 'ninguna') }));
+      }
+      var archivo = el('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp', hidden: 'hidden' });
+      var bLogo = el('button', { class: 'btn-sec', type: 'button', text: c.logo ? 'Cambiar logo' : 'Subir logo' });
+      bLogo.addEventListener('click', function () { archivo.click(); });
+      archivo.addEventListener('change', async function () {
+        var f = archivo.files && archivo.files[0];
+        if (!f) return;
+        bLogo.disabled = true; estado.className = 'estado'; estado.textContent = 'Subiendo logo…';
+        try {
+          var dato = await procesarLogo(f);
+          var r = await sb.from('condominios').update({ logo: dato }).eq('id', c.id).select('id');
+          if (r.error || !r.data || !r.data.length) throw new Error('No se pudo guardar el logo. Revise que ya ejecutó el SQL de logos.');
+          alCambiar(null);
+        } catch (e) {
+          bLogo.disabled = false; estado.className = 'estado error'; estado.textContent = (e && e.message) || 'No se pudo subir el logo.';
+        }
+        archivo.value = '';
+      });
+      var acciones = [bAct, bLogo];
+      if (c.logo) {
+        var bQuitar = el('button', { class: 'btn-peligro', type: 'button', text: 'Quitar logo' });
+        bQuitar.addEventListener('click', async function () {
+          if (!window.confirm('¿Quitar el logo de ' + c.nombre + '?')) return;
+          bQuitar.disabled = true;
+          var r = await sb.from('condominios').update({ logo: null }).eq('id', c.id).select('id');
+          if (r.error || !r.data || !r.data.length) { bQuitar.disabled = false; estado.className = 'estado error'; estado.textContent = 'No se pudo quitar el logo.'; }
+          else alCambiar(null);
+        });
+        acciones.push(bQuitar);
+      }
+      acciones.push(estado);
+      acciones.push(archivo);
       raiz.appendChild(el('div', { class: 'visita' }, [
         el('div', { class: 'visita-cab' }, [
-          el('p', { class: 'visita-nombre', text: c.nombre }),
+          el('div', { class: 'fila-logo', style: 'margin:0' }, [
+            c.logo ? el('img', { class: 'logo-condo', src: c.logo, alt: '' }) : null,
+            el('p', { class: 'visita-nombre', text: c.nombre })
+          ]),
           el('span', { class: 'insignia ' + (c.activo ? 'autorizada' : 'cancelada'), text: c.activo ? 'Activo' : 'Inactivo' })
-        ]),
-        el('div', { class: 'visita-acciones' }, [bAct, estado])
-      ]));
+        ])
+      ].concat(lineasUso, [el('div', { class: 'visita-acciones' }, acciones)])));
     });
   }
 
   async function panelVisitasAdmin(raiz, ctx) {
-    var CAMPOS_H = 'id, nombre_visitante, estado, valida_hasta, hora_ingreso, hora_salida, recurrente_id, creado_en, creado_por, registrado_por, casa_id, casas(numero)';
+    var CAMPOS_H = 'id, nombre_visitante, estado, valida_hasta, hora_ingreso, hora_salida, recurrente_id, creado_en, creado_por, registrado_por, casa_id, categoria, subtipo, casas(numero), ingresos_datos(nombre, dpi, tipo_ingreso, placa, marca, color)';
     raiz.appendChild(el('h2', { text: 'Historial de visitas' }));
     var dentroAhora = el('p', { class: 'resumen' });
     raiz.appendChild(dentroAhora);
@@ -1520,6 +1938,11 @@
       return q;
     }
     function quien(id) { return (id && nombres[id]) || '—'; }
+    function datosIngreso(v) {
+      var d = v.ingresos_datos;
+      if (Array.isArray(d)) d = d[0];
+      return d || null;
+    }
 
     function pintar(datos, total) {
       lista.textContent = '';
@@ -1540,8 +1963,12 @@
             el('p', { class: 'visita-nombre', text: v.nombre_visitante }),
             el('span', { class: 'insignia ' + ef, text: NOMBRE_ESTADO[ef] || ef })
           ]),
-          el('p', { class: 'visita-datos', text: (v.casas ? 'Casa ' + v.casas.numero : '') + ' · ' + (v.recurrente_id ? 'Recurrente' : 'Visita') }),
+          el('p', { class: 'visita-datos', text: (v.casas ? 'Casa ' + v.casas.numero : '') + ' · ' + (v.recurrente_id ? 'Recurrente' : (etiquetaCategoria(v) || 'Visita')) }),
           el('p', { class: 'visita-datos', text: tiempos }),
+          (function () {
+            var di = datosIngreso(v);
+            return di ? el('p', { class: 'visita-datos', text: 'Ingresó: ' + di.nombre + ' · DPI ' + di.dpi + ' · ' + (NOMBRE_TIPO[di.tipo_ingreso] || di.tipo_ingreso) + (di.placa ? ' · Placa ' + di.placa : '') + (di.marca ? ' · ' + di.marca : '') + (di.color ? ' · ' + di.color : '') }) : null;
+          })(),
           el('p', { class: 'visita-datos', text: 'Autorizó: ' + quien(v.creado_por) + (v.registrado_por ? ' · Registró: ' + quien(v.registrado_por) : '') })
         ]));
       });
@@ -1578,14 +2005,21 @@
       }
       bCsv.disabled = false;
       if (falla) { estado.className = 'estado error'; estado.textContent = 'No se pudo preparar el archivo. Intente de nuevo.'; return; }
-      var filas = [['Fecha de registro', 'Visitante', 'Casa', 'Tipo', 'Estado', 'Entrada', 'Salida', 'Autorizó', 'Registró la entrada'].map(celda).join(',')];
+      var filas = [['Fecha de registro', 'Visitante', 'Casa', 'Tipo', 'Estado', 'Entrada', 'Salida', 'Autorizó', 'Registró la entrada', 'Nombre en el ingreso', 'DPI', 'Ingresó en', 'Placa', 'Marca', 'Color', 'Detalle'].map(celda).join(',')];
       todos.forEach(function (v) {
         var ef = estadoEfectivo(v);
         filas.push([
-          fechaHora(v.creado_en), v.nombre_visitante, v.casas ? v.casas.numero : '', v.recurrente_id ? 'Recurrente' : 'Visita',
+          fechaHora(v.creado_en), v.nombre_visitante, v.casas ? v.casas.numero : '', v.recurrente_id ? 'Recurrente' : (NOMBRE_CATEGORIA[v.categoria] || 'Visita'),
           NOMBRE_ESTADO[ef] || ef, v.hora_ingreso ? fechaHora(v.hora_ingreso) : '', v.hora_salida ? fechaHora(v.hora_salida) : '',
-          quien(v.creado_por) === '—' ? '' : quien(v.creado_por), v.registrado_por ? (quien(v.registrado_por) === '—' ? '' : quien(v.registrado_por)) : ''
-        ].map(celda).join(','));
+          quien(v.creado_por) === '—' ? '' : quien(v.creado_por), v.registrado_por ? (quien(v.registrado_por) === '—' ? '' : quien(v.registrado_por)) : '',
+          datosIngreso(v) ? datosIngreso(v).nombre : '',
+          datosIngreso(v) ? { raw: '="' + String(datosIngreso(v).dpi).replace(/[^0-9A-Za-z-]/g, '') + '"' } : '',
+          datosIngreso(v) ? (NOMBRE_TIPO[datosIngreso(v).tipo_ingreso] || '') : '',
+          datosIngreso(v) ? (datosIngreso(v).placa || '') : '',
+          datosIngreso(v) ? (datosIngreso(v).marca || '') : '',
+          datosIngreso(v) ? (datosIngreso(v).color || '') : '',
+          v.subtipo || ''
+        ].map(function (x) { return x && x.raw ? x.raw : celda(x); }).join(','));
       });
       var blob = new Blob(['﻿' + filas.join('\r\n')], { type: 'text/csv;charset=utf-8' });
       var url = URL.createObjectURL(blob);
@@ -1772,7 +2206,7 @@
       return;
     }
     var casas = rc.data.slice().sort(comparaCasas);
-    var filas = rp.data.map(function (p) { return { perfil: p, nodo: filaUsuario(p, casas, miId) }; });
+    var filas = rp.data.map(function (p) { return { perfil: p, nodo: filaUsuario(p, casas, miId, ctx.esSuper) }; });
     filas.forEach(function (f) { lista.appendChild(f.nodo); });
     if (!filas.length) lista.appendChild(el('p', { class: 'vacio', text: 'No hay usuarios todavía.' }));
 
@@ -1782,7 +2216,7 @@
     });
   }
 
-  function filaUsuario(p, casas, miId) {
+  function filaUsuario(p, casas, miId, esSuper) {
     var esYo = p.id === miId;
     var id = 'u-' + p.id;
     var nombre = el('input', { type: 'text', id: id + '-n', value: p.nombre });
@@ -1799,7 +2233,42 @@
     var guardar = el('button', { class: 'btn-sec', type: 'button', text: 'Guardar cambios' });
     var quitar = el('button', { class: 'btn-peligro', type: 'button', text: 'Quitar acceso' });
     if (esYo) quitar.hidden = true;
+    var puedeRestablecer = !esYo && p.rol !== 'superadmin' && (esSuper || p.rol === 'vecino' || p.rol === 'guardia');
+    var restablecer = el('button', { class: 'btn-sec', type: 'button', text: 'Restablecer contraseña' });
+    if (!puedeRestablecer) restablecer.hidden = true;
+    var zonaClave = el('div');
     var nodo;
+
+    restablecer.addEventListener('click', async function () {
+      if (!window.confirm('¿Restablecer la contraseña de ' + p.nombre + '? Se creará una contraseña temporal y la actual dejará de funcionar.')) return;
+      restablecer.disabled = true;
+      estado.className = 'estado'; estado.textContent = 'Generando…';
+      zonaClave.textContent = '';
+      var r = await sb.functions.invoke('restablecer-clave', { body: { usuario_id: p.id } });
+      restablecer.disabled = false;
+      if (r.error || !r.data || !r.data.clave) {
+        var texto = 'No se pudo restablecer. Intente de nuevo.';
+        try {
+          if (r.error && r.error.context && r.error.context.json) {
+            var j = await r.error.context.json();
+            if (j && j.error) texto = j.error;
+          }
+        } catch (e) { /* se deja el mensaje general */ }
+        estado.className = 'estado error'; estado.textContent = texto;
+        return;
+      }
+      estado.className = 'estado ok'; estado.textContent = 'Contraseña restablecida.';
+      var bCop = el('button', { class: 'btn-sec', type: 'button', text: 'Copiar' });
+      bCop.addEventListener('click', async function () {
+        try { await navigator.clipboard.writeText(r.data.clave); bCop.textContent = 'Copiada'; }
+        catch (e) { bCop.textContent = 'Seleccione y copie'; }
+      });
+      zonaClave.appendChild(el('div', { class: 'mensaje aviso' }, [
+        el('p', { text: 'Contraseña temporal de ' + p.nombre + '. Entréguesela en persona; solo se muestra ahora. Al entrar tendrá que crear una nueva.', style: 'margin:0 0 8px' }),
+        el('p', { class: 'codigo', text: r.data.clave, style: 'margin:0 0 10px' }),
+        bCop
+      ]));
+    });
 
     guardar.addEventListener('click', async function () {
       var n = nombre.value.trim();
@@ -1826,7 +2295,8 @@
       el('div', {}, [el('label', { for: id + '-n', text: 'Nombre' }), nombre]),
       el('div', {}, [el('label', { for: id + '-r', text: 'Rol' }), rol]),
       el('div', {}, [el('label', { for: id + '-c', text: 'Casa' }), casa]),
-      el('div', { class: 'fila-pie' }, [guardar, quitar, estado])
+      el('div', { class: 'fila-pie' }, [guardar, restablecer, quitar, estado]),
+      el('div', { class: 'fila-pie' }, [zonaClave])
     ]);
     return nodo;
   }
